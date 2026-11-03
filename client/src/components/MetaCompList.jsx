@@ -86,42 +86,42 @@ export default function MetaCompList({ comps, onUse, isInUse = () => false }) {
       </div>
 
       {sortBy === 'winRate' && minGames < 3 && (
-        <p className="small" style={{ color: 'var(--yellow)', margin: '0 0 .6rem' }}>
+        <p className="filter-note">
           Dica: ordenando por win rate, suba o mínimo de jogos (ex.: 5) para ignorar comps jogadas 1 ou 2 vezes.
         </p>
       )}
 
-      <div className="small muted" style={{ marginBottom: '.5rem' }}>
-        {list.length} de {comps.length} comps
-      </div>
+      <div className="small muted">{list.length} de {comps.length} comps</div>
 
       {!list.length ? <Empty>Nenhuma comp com esses filtros.</Empty> : (
         <div className="comp-list">
           <div className="comp-list-head">
-            <span style={{ flex: 1 }}>Comp</span>
-            <div className="stats">
-              {sortHeader('timesPlayed', 'Jogos')}
-              {sortHeader('pickRate', 'Pick')}
-              {sortHeader('winRate', 'Win')}
-            </div>
-            <span style={{ width: 62 }} />
+            <span>Agentes</span>
+            <span>Comp</span>
+            {sortHeader('timesPlayed', 'Jogos')}
+            {sortHeader('pickRate', 'Pick')}
+            {sortHeader('winRate', 'Win')}
+            <span />
           </div>
           {list.slice(0, limit).map((c) => (
             <div className={`comp-item ${isInUse(c.agents) ? 'in-use' : ''}`} key={c.agents.join()}>
               <AgentsRow agents={c.agents} />
-              <div className="comp-names" style={{ flex: 1, minWidth: 160 }}>{byRole(c.agents).join(' · ')}</div>
-              <div className="stats">
-                <div><b>{c.timesPlayed}</b><span>Jogos</span></div>
-                <div><b>{c.pickRate}%</b><span>Pick</span></div>
-                <div><b style={{ color: c.winRate >= 50 ? 'var(--green)' : 'var(--red)' }}>{c.winRate}%</b><span>{c.wins}V</span></div>
+              <div style={{ minWidth: 0 }}>
+                <div className="comp-title">{c.wins} {c.wins === 1 ? 'vitória' : 'vitórias'} em {c.timesPlayed} {c.timesPlayed === 1 ? 'jogo' : 'jogos'}</div>
+                <div className="comp-names">{byRole(c.agents).join(', ')}</div>
               </div>
-              {isInUse(c.agents)
-                ? <span className="badge on" style={{ minWidth: 62, textAlign: 'center' }}>Em uso</span>
-                : <button className="btn-sm" onClick={() => onUse(c.agents)}>Usar</button>}
+              <div className="comp-num" data-label="jogos">{c.timesPlayed}</div>
+              <div className="comp-num" data-label="pick">{c.pickRate}%</div>
+              <div className="comp-num" data-label="win" style={{ color: c.winRate >= 50 ? 'var(--ok)' : 'var(--danger)' }}>{c.winRate}%</div>
+              <div className="comp-action">
+                {isInUse(c.agents)
+                  ? <span className="badge on">Em uso</span>
+                  : <button className="btn-sm" onClick={() => onUse(c.agents)}>Usar</button>}
+              </div>
             </div>
           ))}
           {list.length > limit && (
-            <button className="btn-ghost" style={{ justifyContent: 'center' }} onClick={() => setLimit(limit + PAGE)}>
+            <button className="comp-more" onClick={() => setLimit(limit + PAGE)}>
               Mostrar mais ({list.length - limit} restantes)
             </button>
           )}

@@ -311,10 +311,10 @@ export default function StrategyEditor() {
           )}
           <div className="row">
             <span className={`badge ${st.side === 'atk' ? 'red' : 'on'}`}>{SIDE_LABEL[st.side]}</span>
-            {st.official && <span className="badge on">★ Padrão do time</span>}
+            {st.official && <span className="badge warn">★ Padrão do time</span>}
             {st.tags.map((t) => <span key={t} className="badge">{t}</span>)}
             {!isNew && <span className="muted small">por {playerName(st.createdBy)}{st.updatedBy ? ` · editada por ${playerName(st.updatedBy)}` : ''}</span>}
-            {dirty && <span className="small" style={{ color: 'var(--yellow)' }}>● alterações não salvas</span>}
+            {dirty && <span className="small" style={{ color: 'var(--warn)' }}>● alterações não salvas</span>}
           </div>
         </div>
         <div className="row">
@@ -360,7 +360,7 @@ export default function StrategyEditor() {
           </button>
         ))}
         {editing && st.phases.length < MAX_PHASES && (
-          <button className="phase-tab add" onClick={addPhase} title="Nova fase (começa com uma cópia desta)">+ Fase</button>
+          <button className="phase-tab add" onClick={addPhase} title="Nova fase (começa com uma cópia desta)">Nova fase</button>
         )}
         <span className="spacer" />
         {!editing && st.phases.length > 1 && (
@@ -425,7 +425,7 @@ export default function StrategyEditor() {
             <label className="tool-check"><input type="checkbox" checked={showCallouts} onChange={(e) => setShowCallouts(e.target.checked)} /> nomes dos lugares</label>
             <button type="button" className="btn-sm" onClick={() => (editing ? setField({ rotated: !st.rotated }) : dispatch({ type: 'field', patch: { rotated: !st.rotated } }))}>⟲ Girar mapa</button>
             {editing && tool === 'place' && pending && (
-              <span className="small" style={{ color: 'var(--yellow)' }}>Clique no mapa para colocar · Esc cancela</span>
+              <span className="small" style={{ color: 'var(--warn)' }}>Clique no mapa para colocar · Esc cancela</span>
             )}
             {editing && tool !== 'place' && TOOLS.find((t) => t.id === tool)?.hint && (
               <span className="small muted">{TOOLS.find((t) => t.id === tool).hint}</span>

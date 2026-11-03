@@ -17,12 +17,12 @@ export default function StatsTable({ rows }) {
         <tbody>
           {rows.map((p) => (
             <tr key={p.player}>
-              <td><b>{playerName(p.player)}</b></td>
+              <td style={{ fontWeight: 500 }}>{playerName(p.player)}</td>
               <td className="num">{p.maps}</td>
               <td className="num">{p.k}</td>
               <td className="num">{p.d}</td>
               <td className="num">{p.a}</td>
-              <td className="num" style={{ color: p.kd >= 1 ? 'var(--green)' : 'var(--red)' }}>{p.kd.toFixed(2)}</td>
+              <td className="num" style={{ color: p.kd >= 1 ? 'var(--ok)' : 'var(--danger)' }}>{p.kd.toFixed(2)}</td>
               <td className="num">{p.kda.toFixed(2)}</td>
               <td className="num">{p.acs ?? '—'}</td>
               <td><div className="agents-row">{p.topAgents.slice(0, 4).map((a) => <AgentIcon key={a} name={a} size="sm" />)}</div></td>

@@ -18,8 +18,8 @@ function useCooldown() {
   return [left, (ms) => setUntil(Date.now() + ms)];
 }
 
-const kdColor = (kd) => ({ color: kd >= 1 ? 'var(--green)' : 'var(--red)' });
-const wrColor = (wr) => ({ color: wr >= 50 ? 'var(--green)' : 'var(--red)' });
+const kdColor = (kd) => ({ color: kd >= 1 ? 'var(--ok)' : 'var(--danger)' });
+const wrColor = (wr) => ({ color: wr >= 50 ? 'var(--ok)' : 'var(--danger)' });
 
 // Ranked do ato atual (HenrikDev): K/D, KDA, K/D/A, WR, HS%, ACS, ADR e agente mais jogado.
 export default function ActStats({ username, canRefresh, onRefreshed }) {

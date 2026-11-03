@@ -37,7 +37,7 @@ function Item({ it, rotated, selected, bid, erasing }) {
       return (
         <g {...common} transform={`translate(${x} ${y})${flip}`}>
           {selected && <circle r="34" className="board-sel" />}
-          <circle r="25" fill="#0f1923" stroke={TEAM_COLOR[it.team] || TEAM_COLOR.ally} strokeWidth="4" />
+          <circle r="25" fill="#191919" stroke={TEAM_COLOR[it.team] || TEAM_COLOR.ally} strokeWidth="4" />
           {a?.icon && <image href={a.icon} x="-22" y="-22" width="44" height="44" clipPath={`url(#${bid}-round)`} />}
           {it.player && (
             <text y="44" className="board-label">{playerName(it.player)}</text>
@@ -50,7 +50,7 @@ function Item({ it, rotated, selected, bid, erasing }) {
       return (
         <g {...common} transform={`translate(${x} ${y})${flip}`}>
           {selected && <circle r="27" className="board-sel" />}
-          <circle r="18" fill="rgba(15,25,35,.9)" stroke={TEAM_COLOR[it.team] || TEAM_COLOR.ally} strokeWidth="3" />
+          <circle r="18" fill="rgba(25,25,25,.9)" stroke={TEAM_COLOR[it.team] || TEAM_COLOR.ally} strokeWidth="3" />
           {icon && <image href={icon} x="-12" y="-12" width="24" height="24" />}
         </g>
       );
@@ -203,7 +203,7 @@ export function BoardCanvas({
           </marker>
         ))}
       </defs>
-      <rect width={S} height={S} fill="#0b131b" />
+      <rect width={S} height={S} fill="#191919" />
       <g transform={rotated ? `rotate(180 ${S / 2} ${S / 2})` : undefined}>
         {minimap && <image href={minimap} width={S} height={S} className="board-minimap" />}
         {showCallouts && callouts.map((c) => (

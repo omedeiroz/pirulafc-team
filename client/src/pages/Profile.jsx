@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { Camera } from 'lucide-react';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
 import { AgentIcon, Avatar, Empty, Loading, ResultBadge, RoleDot, useFeedback, useFetch } from '../components/ui.jsx';
 import ImageCropper, { IMAGE_SIZES } from '../components/ImageCropper.jsx';
 import { RankBadge } from '../components/Rank.jsx';
 import ActStats from '../components/ActStats.jsx';
-import { aggregateStats, fmtDate, latestByMap, matchResult, record, resizeImage, ROLES } from '../utils.js';
+import { aggregateStats, latestByMap, matchResult, resizeImage, ROLES } from '../utils.js';
 
 const MAX_ROLES = 2;
 const MAX_FAVS = 3;
 
 export default function Profile() {
   const params = useParams();
-  const { me, person, agents, maps, roleOptions = [], regions = ['br'], reloadBoot, mapName } = useData();
+  const { me, person, agents, maps, admins = [], roleOptions = [], regions = ['br'], reloadBoot, mapName } = useData();
   const username = params.username || me.username;
   const p = person(username);
   const isMe = username === me.username;
@@ -26,47 +27,48 @@ export default function Profile() {
   if (!p) return <Empty>Usuário não encontrado. <Link to="/jogadores">Voltar</Link></Empty>;
   if (params.username === me.username) return <Navigate to="/perfil" replace />;
 
+  const fallbackSplash = maps.find((m) => m.inRotation && m.splash)?.splash;
+  const favorites = <FavoritesCard p={p} isMe={isMe} agents={agents} onChanged={reloadBoot} />;
+
   return (
     <>
-      <ProfileHeader p={p} isMe={isMe} isCoach={isCoach} onChanged={reloadBoot} rankKey={rankKey} />
-
-      <div className="profile-grid">
-        {!isCoach && <RolesCard p={p} isMe={isMe} options={roleOptions} onChanged={reloadBoot} />}
-        <FavoritesCard p={p} isMe={isMe} agents={agents} onChanged={reloadBoot} />
-        {!isCoach && (isMe || p.riotId) && <RiotIdCard p={p} isMe={isMe} regions={regions} onChanged={reloadBoot} />}
-        {isMe && <PasswordCard />}
-        {isMe && me.admin && <BackupCard />}
-      </div>
+      <ProfileHeader p={p} isMe={isMe} isCoach={isCoach} isAdmin={admins.includes(p.username)} onChanged={reloadBoot}
+        rankKey={rankKey} fallbackSplash={fallbackSplash} />
 
       {isCoach ? (
-        <section className="section">
-          <Empty>{p.name} é coach do time, então não tem histórico de partidas como jogador.</Empty>
-        </section>
-      ) : (
         <>
-          {p.riotId && (
-            <section className="section">
-              <ActStats key={`${p.username}-${p.riotId}-${p.region}`} username={p.username} canRefresh={isMe}
-                onRefreshed={() => setRankKey((k) => k + 1)} />
-            </section>
-          )}
-          <section className="section">
-            <h2>Agente por mapa</h2>
-            <p className="muted small" style={{ marginTop: 0 }}>Das comps confirmadas pelo time (a mais recente de cada mapa).</p>
-            {teamComps.data ? <AgentByMap username={username} teamComps={teamComps.data} maps={maps} /> : <Loading />}
-          </section>
-          <section className="section">
-            <h2>Histórico individual</h2>
-            {tournaments.data ? <History username={username} tournaments={tournaments.data} mapName={mapName} /> : <Loading />}
-          </section>
+          {favorites}
+          <Empty>{p.name} é coach do time, então não tem histórico de partidas como jogador.</Empty>
         </>
+      ) : tournaments.data ? (
+        <History username={username} tournaments={tournaments.data} mapName={mapName} left={(
+          <>
+            {favorites}
+            <div className="card">
+              <div className="card-head"><span className="eyebrow">Agente por mapa</span></div>
+              {teamComps.data ? <AgentByMap username={username} teamComps={teamComps.data} maps={maps} /> : <Loading />}
+            </div>
+          </>
+        )} ranked={!isCoach && p.riotId && (
+          <ActStats key={`${p.username}-${p.riotId}-${p.region}`} username={p.username} canRefresh={isMe}
+            onRefreshed={() => setRankKey((k) => k + 1)} />
+        )} />
+      ) : <Loading />}
+
+      {(!isCoach || isMe) && (
+        <div className="profile-grid" id="editar-perfil">
+          {!isCoach && <RolesCard p={p} isMe={isMe} options={roleOptions} onChanged={reloadBoot} />}
+          {!isCoach && (isMe || p.riotId) && <RiotIdCard p={p} isMe={isMe} regions={regions} onChanged={reloadBoot} />}
+          {isMe && <PasswordCard />}
+          {isMe && me.admin && <BackupCard />}
+        </div>
       )}
     </>
   );
 }
 
 // ---------- Banner + foto + nome ----------
-function ProfileHeader({ p, isMe, isCoach, onChanged, rankKey = 0 }) {
+function ProfileHeader({ p, isMe, isCoach, isAdmin, onChanged, rankKey = 0, fallbackSplash }) {
   const { notify } = useFeedback();
   const [busy, setBusy] = useState(null);
   const [cropping, setCropping] = useState(null); // { kind, file } enquanto a janela de recorte está aberta
@@ -107,7 +109,8 @@ function ProfileHeader({ p, isMe, isCoach, onChanged, rankKey = 0 }) {
 
   return (
     <div className="profile-hero">
-      <div className="profile-banner" style={p.banner ? { backgroundImage: `url('${p.banner}')` } : undefined}>
+      <div className="profile-banner">
+        {(p.banner || fallbackSplash) && <div className="profile-banner-img" style={{ backgroundImage: `url('${p.banner || fallbackSplash}')` }} />}
         {isMe && (
           <div className="banner-actions">
             <button className="btn-sm" onClick={() => bannerInput.current.click()} disabled={!!busy}>
@@ -119,27 +122,34 @@ function ProfileHeader({ p, isMe, isCoach, onChanged, rankKey = 0 }) {
       </div>
       <div className="profile-id">
         <div className="profile-avatar">
-          <Avatar username={p.username} size={112} />
+          <Avatar username={p.username} size={96} />
           {isMe && (
             <button className="avatar-edit" title="Trocar foto" aria-label="Trocar foto" onClick={() => avatarInput.current.click()} disabled={!!busy}>
-              {busy === 'avatar' ? '…' : '📷'}
+              {busy === 'avatar' ? '…' : <Camera size={14} strokeWidth={1.8} />}
             </button>
           )}
         </div>
         <div className="profile-name">
-          <h1>{p.name}</h1>
           <div className="row">
-            <span className="muted">@{p.username}</span>
-            {isCoach ? <span className="badge red">Coach</span>
-              : p.roles.map((r) => <span key={r} className={`role-chip role-chip-${r}`}><RoleDot role={r} />{r}</span>)}
+            <h1>{p.name}</h1>
+            {isAdmin && <span className="badge red">Admin</span>}
+            {isCoach && <span className="badge red">Coach</span>}
           </div>
-          {!isCoach && p.riotId && (
-            <div style={{ marginTop: '.5rem' }}>
-              <RankBadge key={`${p.riotId}-${p.region}-${rankKey}`} username={p.username} />
-            </div>
+          {!isCoach && p.roles.length > 0 && (
+            <div className="row">{p.roles.map((r) => <span key={r} className={`role-chip role-chip-${r}`}>{r}</span>)}</div>
           )}
+          <div className="profile-meta row">
+            <span>@{p.username}</span>
+            {!isCoach && p.riotId && <span>{p.riotId}</span>}
+            {!isCoach && p.riotId && <RankBadge key={`${p.riotId}-${p.region}-${rankKey}`} username={p.username} />}
+          </div>
         </div>
-        {isMe && p.avatar && <button className="btn-sm btn-ghost" onClick={() => remove('avatar')}>Remover foto</button>}
+        {isMe && (
+          <div className="profile-actions">
+            {p.avatar && <button className="btn-ghost" onClick={() => remove('avatar')}>Remover foto</button>}
+            <button onClick={() => document.getElementById('editar-perfil')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Editar perfil</button>
+          </div>
+        )}
       </div>
       <input ref={avatarInput} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden
         onChange={(e) => { pick('avatar', e.target.files[0]); e.target.value = ''; }} />
@@ -186,7 +196,7 @@ function PasswordCard() {
     <div className={`card ${me.mustChangePassword ? 'card-warn' : ''}`} id="senha" ref={ref}>
       <div className="card-head"><h3>Trocar senha</h3></div>
       {me.mustChangePassword && (
-        <p className="small" style={{ color: 'var(--yellow)', marginTop: 0 }}>Você ainda está com a senha padrão. Troque antes de compartilhar o site.</p>
+        <p className="small" style={{ color: 'var(--warn)', marginTop: 0 }}>Você ainda está com a senha padrão. Troque antes de compartilhar o site.</p>
       )}
       <form onSubmit={submit}>
         <input type="text" autoComplete="username" value={me.username} readOnly hidden />
@@ -198,8 +208,8 @@ function PasswordCard() {
           <div className="field"><label htmlFor="pw-conf">Repetir nova senha</label>
             <input id="pw-conf" type="password" autoComplete="new-password" {...bind('confirm')} /></div>
         </div>
-        {f.next && f.next.length < 8 && <p className="small" style={{ color: 'var(--yellow)', marginTop: 0 }}>Mínimo de 8 caracteres.</p>}
-        {mismatch && <p className="small" style={{ color: 'var(--red)', marginTop: 0 }}>As senhas não conferem.</p>}
+        {f.next && f.next.length < 8 && <p className="small" style={{ color: 'var(--warn)', marginTop: 0 }}>Mínimo de 8 caracteres.</p>}
+        {mismatch && <p className="small" style={{ color: 'var(--danger)', marginTop: 0 }}>As senhas não conferem.</p>}
         <div className="row" style={{ justifyContent: 'flex-end' }}>
           <button className="btn-primary btn-sm" disabled={!valid || busy}>{busy ? 'Salvando…' : 'Trocar senha'}</button>
         </div>
@@ -307,7 +317,7 @@ function RiotIdCard({ p, isMe, regions, onChanged }) {
               </select>
             </div>
           </div>
-          {riotId && !valid && <p className="small" style={{ color: 'var(--yellow)', marginTop: 0 }}>Use o formato Nome#TAG (ex.: Hadez#BR1).</p>}
+          {riotId && !valid && <p className="small" style={{ color: 'var(--warn)', marginTop: 0 }}>Use o formato Nome#TAG (ex.: Hadez#BR1).</p>}
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             {p.riotId && <button type="button" className="btn-sm btn-danger" onClick={unlink}>Desvincular</button>}
             <span className="spacer" />
@@ -408,13 +418,13 @@ function FavoritesCard({ p, isMe, agents, onChanged }) {
   return (
     <div className="card">
       <div className="card-head">
-        <h3>Agentes favoritos</h3>
+        <span className="eyebrow">Agentes favoritos</span>
         {isMe && !editing && <button className="btn-sm" onClick={() => setEditing(true)}>Editar</button>}
       </div>
       <div className="fav-slots">
         {Array.from({ length: MAX_FAVS }, (_, i) => list[i]).map((a, i) => (
           <div key={i} className={`fav-slot ${a ? '' : 'empty'}`}>
-            {a ? <><AgentIcon name={a} size="lg" /><b>{a}</b></> : <span className="muted small">{editing ? `Escolha ${i + 1}` : '—'}</span>}
+            {a ? <><AgentIcon name={a} size="xl" /><b>{a}</b></> : <span className="muted small">{editing ? `Escolha ${i + 1}` : '—'}</span>}
           </div>
         ))}
       </div>
@@ -457,13 +467,13 @@ function AgentByMap({ username, teamComps, maps }) {
   const current = latestByMap(teamComps);
   const rotation = maps.filter((m) => m.inRotation).sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <div className="agent-by-map">
+    <div>
       {rotation.map((m) => {
         const comp = current[m.id];
         const slot = comp?.slots.find((s) => s.player === username);
         return (
-          <Link key={m.id} to={`/mapas/${m.id}`} className="abm-card" style={m.splash ? { backgroundImage: `url('${m.splash}')` } : undefined}>
-            <span className="abm-map">{m.name}</span>
+          <Link key={m.id} to={`/mapas/${m.id}`} className="abm-row">
+            <span>{m.name}</span>
             {slot ? (
               <span className="abm-agent"><AgentIcon name={slot.agent} size="sm" />{slot.agent}</span>
             ) : (
@@ -476,8 +486,8 @@ function AgentByMap({ username, teamComps, maps }) {
   );
 }
 
-// ---------- Histórico individual (dos campeonatos) ----------
-function History({ username, tournaments, mapName }) {
+// ---------- Números, agentes por mapa e partidas (dos campeonatos) ----------
+function History({ username, tournaments, mapName, left, ranked }) {
   const rows = useMemo(() => {
     const out = [];
     for (const t of tournaments) {
@@ -489,11 +499,8 @@ function History({ username, tournaments, mapName }) {
     return out.sort((a, b) => ((a.m.date || '') < (b.m.date || '') ? 1 : -1));
   }, [tournaments, username]);
 
-  if (!rows.length) return <Empty>Nenhuma partida registrada ainda. As estatísticas aparecem quando o time preenche os campeonatos.</Empty>;
-
   const matches = rows.map((r) => r.m);
   const me = aggregateStats(matches.map((m) => ({ ...m, stats: m.stats.filter((s) => s.player === username) })))[0];
-  const rec = record(matches);
 
   // Por agente e por mapa
   const group = (keyFn) => {
@@ -519,8 +526,8 @@ function History({ username, tournaments, mapName }) {
   const acs = (x) => (x.acsN ? Math.round(x.acsSum / x.acsN) : '—');
 
   const breakdown = (title, list, label) => (
-    <div className="card" style={{ padding: 0 }}>
-      <h3 style={{ padding: '1rem 1rem 0' }}>{title}</h3>
+    <div className="card card-flush">
+      <h3><span className="eyebrow">{title}</span></h3>
       <div style={{ overflowX: 'auto' }}>
         <table>
           <thead><tr><th>{label}</th><th className="num">Mapas</th><th className="num">V-D</th><th className="num">WR</th><th className="num">K/D</th><th className="num">ACS</th></tr></thead>
@@ -528,12 +535,12 @@ function History({ username, tournaments, mapName }) {
             {list.map((x) => (
               <tr key={x.key}>
                 <td>{label === 'Agente'
-                  ? <div className="row" style={{ flexWrap: 'nowrap' }}><AgentIcon name={x.key} size="sm" />{x.key}</div>
-                  : <b>{mapName(x.key)}</b>}</td>
+                  ? <div className="cell-agent"><AgentIcon name={x.key} size="sm" />{x.key}</div>
+                  : <span style={{ fontWeight: 500 }}>{mapName(x.key)}</span>}</td>
                 <td className="num">{x.n}</td>
                 <td className="num">{x.w}-{x.l}</td>
                 <td className="num">{wr(x)}</td>
-                <td className="num" style={{ color: x.k >= x.d ? 'var(--green)' : 'var(--red)' }}>{kd(x)}</td>
+                <td className="num" style={{ color: x.k >= x.d ? 'var(--ok)' : 'var(--danger)' }}>{kd(x)}</td>
                 <td className="num">{acs(x)}</td>
               </tr>
             ))}
@@ -546,41 +553,39 @@ function History({ username, tournaments, mapName }) {
   return (
     <>
       <div className="kpis">
-        <div className="kpi"><b>{rows.length}</b><span>Mapas jogados</span></div>
-        <div className="kpi"><b>{rec.w}-{rec.l}</b><span>V-D {rec.wr != null && `· ${rec.wr}%`}</span></div>
-        <div className="kpi"><b style={{ color: me.kd >= 1 ? 'var(--green)' : 'var(--red)' }}>{me.kd.toFixed(2)}</b><span>K/D</span></div>
-        <div className="kpi"><b>{me.kda.toFixed(2)}</b><span>KDA</span></div>
-        <div className="kpi"><b>{me.acs ?? '—'}</b><span>ACS médio</span></div>
-        <div className="kpi"><b>{me.k}/{me.d}/{me.a}</b><span>K / D / A total</span></div>
+        <div className="kpi"><b style={me ? { color: me.kd >= 1 ? 'var(--ok)' : 'var(--danger)' } : undefined}>{me ? me.kd.toFixed(2) : '—'}</b><span>K/D</span></div>
+        <div className="kpi"><b>{me ? me.kda.toFixed(2) : '—'}</b><span>KDA</span></div>
+        <div className="kpi"><b>{me?.acs ?? '—'}</b><span>ACS</span></div>
+        <div className="kpi"><b>{rows.length}</b><span>Mapas</span></div>
       </div>
 
-      <div className="profile-grid">
-        {breakdown('Por agente', byAgent, 'Agente')}
-        {breakdown('Por mapa', byMap, 'Mapa')}
+      <div className="profile-layout">
+        <div className="profile-col">{left}</div>
+        <div className="card">
+          <div className="card-head"><span className="eyebrow">Partida a partida</span></div>
+          {!rows.length ? <Empty>Nenhuma partida registrada ainda. As estatísticas aparecem quando o time preenche os campeonatos.</Empty> : rows.map(({ t, m, s }) => (
+            <Link key={m.id} to={`/campeonatos/${t.id}`} className="pm-row" title={t.name}>
+              <ResultBadge match={m} />
+              <div style={{ minWidth: 0 }}>
+                <div className="pm-vs">vs {m.opponent}</div>
+                <div className="pm-sub">{[mapName(m.map), s.agent].filter(Boolean).join(' · ')}</div>
+              </div>
+              <span className="pm-num">{m.scoreUs ?? '–'}:{m.scoreThem ?? '–'}</span>
+              <span className="pm-num pm-kda">{s.k ?? '—'}/{s.d ?? '—'}/{s.a ?? '—'}</span>
+              <span className="pm-num pm-acs">{s.acs ?? '—'}</span>
+            </Link>
+          ))}
+        </div>
       </div>
 
-      <h3 style={{ marginTop: '1.5rem' }}>Partidas</h3>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Data</th><th>Campeonato</th><th>Adversário</th><th>Mapa</th><th>Agente</th><th className="num">K/D/A</th><th className="num">ACS</th><th>Resultado</th></tr>
-          </thead>
-          <tbody>
-            {rows.map(({ t, m, s }) => (
-              <tr key={m.id}>
-                <td>{fmtDate(m.date)}</td>
-                <td><Link to={`/campeonatos/${t.id}`}>{t.name}</Link></td>
-                <td>{m.opponent}</td>
-                <td>{mapName(m.map)}</td>
-                <td><div className="row" style={{ flexWrap: 'nowrap' }}>{s.agent && <AgentIcon name={s.agent} size="sm" />}{s.agent || '—'}</div></td>
-                <td className="num">{s.k ?? '—'}/{s.d ?? '—'}/{s.a ?? '—'}</td>
-                <td className="num">{s.acs ?? '—'}</td>
-                <td><ResultBadge match={m} /> <span className="small muted">{m.scoreUs ?? '–'}:{m.scoreThem ?? '–'}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {ranked}
+
+      {rows.length > 0 && (
+        <div className="profile-grid">
+          {breakdown('Por agente', byAgent, 'Agente')}
+          {breakdown('Por mapa', byMap, 'Mapa')}
+        </div>
+      )}
     </>
   );
 }

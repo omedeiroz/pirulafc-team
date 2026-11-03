@@ -47,9 +47,8 @@ export default function CompBuilder({ draft, setDraft, onConfirm, onSavePreset, 
         {slots.map((s, i) => (
           <div key={i} className={`builder-slot ${s.agent ? 'filled' : ''} ${active === i ? 'active' : ''}`}
             onClick={(e) => !e.target.closest('select, button') && update({ active: i })}>
-            {s.agent ? <AgentIcon name={s.agent} size="lg" /> : <span className="agent-icon lg">+</span>}
+            {s.agent ? <AgentIcon name={s.agent} /> : <span className="agent-icon empty">+</span>}
             <div className="agent-name">{s.agent || `Slot ${i + 1}`}</div>
-            {s.agent && <div className="small muted"><RoleDot role={role(s.agent)} />{role(s.agent)}</div>}
             <select value={s.player} className={dupPlayers.has(s.player) ? 'dup' : ''} aria-label={`Player do slot ${i + 1}`}
               onChange={(e) => setSlot(i, { player: e.target.value })}>
               <option value="">Player…</option>
@@ -57,7 +56,7 @@ export default function CompBuilder({ draft, setDraft, onConfirm, onSavePreset, 
             </select>
             {s.agent && (
               <button className="btn-sm btn-danger" onClick={() => update({ slots: slots.map((x, j) => (j === i ? { ...x, agent: '' } : x)), active: i })}>
-                remover
+                Remover
               </button>
             )}
           </div>
@@ -66,8 +65,8 @@ export default function CompBuilder({ draft, setDraft, onConfirm, onSavePreset, 
 
       <div className="role-summary">
         {ROLES.map((r) => <span key={r}><RoleDot role={r} />{r}: <b>{roleCount[r]}</b></span>)}
-        {chosen.length === 5 && bench.length > 0 && <span>Banco: <b>{bench.map((p) => p.name).join(', ')}</b></span>}
-        {dupPlayers.size > 0 && <span style={{ color: 'var(--red)' }}>Um player está em dois slots</span>}
+        {chosen.length === 5 && bench.length > 0 && <span className="bench">Banco: <b>{bench.map((p) => p.name).join(', ')}</b></span>}
+        {dupPlayers.size > 0 && <span className="alert">Um player está em dois slots</span>}
       </div>
 
       <div className="agent-pool">
@@ -76,7 +75,7 @@ export default function CompBuilder({ draft, setDraft, onConfirm, onSavePreset, 
             <h4><RoleDot role={r} />{r}</h4>
             <div className="agents">
               {agents.filter((a) => a.role === r).map((a) => (
-                <button key={a.name} className={`agent-btn ${picked.includes(a.name) ? 'picked' : ''}`} title={a.name} onClick={() => pickAgent(a.name)}>
+                <button key={a.name} className={`agent-btn ${picked.includes(a.name) ? 'picked' : ''}`} title={a.name} aria-label={a.name} aria-pressed={picked.includes(a.name)} onClick={() => pickAgent(a.name)}>
                   <AgentIcon name={a.name} />
                   <span className="tip">{a.name}</span>
                 </button>
@@ -99,11 +98,11 @@ export default function CompBuilder({ draft, setDraft, onConfirm, onSavePreset, 
         </div>
       </div>
 
-      <div className="row">
+      <div className="builder-foot">
         <button className="btn-ghost" onClick={() => update({ slots: emptySlots(), active: 0, source: '', name: '', notes: '', suggestionId: null })}>Limpar</button>
-        {draft.source && <span className="small muted">Base: {draft.source}</span>}
+        {draft.source && <span className="builder-base">Base: {draft.source}</span>}
         <span className="spacer" />
-        {missing.length > 0 && <span className="small" style={{ color: 'var(--yellow)' }}>Falta: {missing.join(' · ')}</span>}
+        {missing.length > 0 && <span className="builder-missing">Falta: {missing.join(' · ')}</span>}
         {editingName && (
           <button className={isAdmin ? '' : 'btn-primary'} disabled={!canSaveSuggestion || busy} onClick={onUpdateSuggestion}
             title={`Sobrescreve a sugestão "${editingName}" com o que está no montador`}>

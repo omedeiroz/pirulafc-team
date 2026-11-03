@@ -22,34 +22,21 @@ export function AgentsRow({ agents, size = '' }) {
 
 // Foto do usuário (ou iniciais) em círculo.
 export function Avatar({ username, size = 32 }) {
-  const { person } = useData();
+  const { person, admins = [] } = useData();
   const p = person(username);
   const [broken, setBroken] = useState(null); // URL da imagem que falhou ao carregar
   const initials = (p?.name || username || '?').slice(0, 2).toUpperCase();
   const showImg = p?.avatar && broken !== p.avatar;
   return (
-    <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.38 }} title={p?.name}>
+    <span className={`avatar ${admins.includes(username) ? 'admin' : ''}`} style={{ width: size, height: size, fontSize: size * 0.34 }} title={p?.name}>
       {showImg ? <img src={p.avatar} alt="" onError={() => setBroken(p.avatar)} /> : initials}
     </span>
   );
 }
 
-// Ícone da função: oficial (valorant-api) para Duelista/Controlador/Iniciador/Sentinela;
-// Flex não tem ícone oficial, então usamos um próprio (setas cruzadas = "joga de tudo").
-export function RoleDot({ role, size = 16 }) {
-  const { roleIcons = {} } = useData();
-  const style = { width: size, height: size };
-  if (roleIcons[role]) return <img className="role-icon" src={roleIcons[role]} alt="" title={role} style={style} />;
-  if (role === 'Flex') {
-    return (
-      <svg className="role-icon" viewBox="0 0 24 24" style={style} fill="none" stroke="currentColor" strokeWidth="2.4"
-        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <title>Flex</title>
-        <path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="M15 15l6 6" /><path d="M4 4l5 5" />
-      </svg>
-    );
-  }
-  return <span className={`role-dot role-${role}`} />;
+// Função do agente: bolinha de 6px na cor da função.
+export function RoleDot({ role }) {
+  return <span className={`role-dot role-${role}`} title={role} />;
 }
 
 export function ExtLink({ href, children }) {
@@ -62,6 +49,43 @@ export function ResultBadge({ match }) {
   if (!r) return <span className="badge">—</span>;
   const cls = r === 'W' ? 'win' : r === 'L' ? 'loss' : '';
   return <span className={`badge ${cls}`}>{r === 'W' ? 'Vitória' : r === 'L' ? 'Derrota' : 'Empate'}</span>;
+}
+
+// Marca: monograma "P" com a bolinha de acento.
+export const BrandMark = ({ large = false }) => <span className={`brand-mark ${large ? 'lg' : ''}`} aria-hidden="true">P</span>;
+
+// Cabeçalho padrão de página: eyebrow, título e descrição à esquerda, ação à direita.
+export function PageHead({ eyebrow, title, children, action }) {
+  return (
+    <div className="page-head">
+      <div className="page-title">
+        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        <h1>{title}</h1>
+        {children && <div className="muted">{children}</div>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+// Cabeçalho de seção: eyebrow + título opcional, com algo à direita.
+export function SecHead({ eyebrow, title, children }) {
+  return (
+    <div className="sec-head">
+      <div className="sec-title">
+        <span className="eyebrow">{eyebrow}</span>
+        {title && <h2>{title}</h2>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// "2026-10-12" vira "12 OUT".
+const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+export function shortDate(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : `${String(d.getDate()).padStart(2, '0')} ${MESES[d.getMonth()]}`;
 }
 
 export const Loading = ({ text = 'Carregando…' }) => <div className="loading">{text}</div>;
@@ -116,7 +140,8 @@ export function FeedbackProvider({ children }) {
           <h3>{confirmState.message}</h3>
           <div className="modal-actions">
             <button className="btn-ghost" onClick={() => answer(false)}>Cancelar</button>
-            <button className="btn-primary" onClick={() => answer(true)}>Confirmar</button>
+            {/* Excluir e apagar são destrutivos: o botão de confirmar fica em vermelho. */}
+            <button className={`btn-primary ${/^(excluir|apagar)/i.test(confirmState.message) ? 'btn-danger-solid' : ''}`} onClick={() => answer(true)}>Confirmar</button>
           </div>
         </Modal>
       )}

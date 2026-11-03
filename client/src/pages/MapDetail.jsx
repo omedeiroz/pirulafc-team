@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
 import { fmtDate, fmtDateTime, ROLES } from '../utils.js';
-import { AgentIcon, AgentsRow, Empty, Loading, RoleDot, useFeedback, useFetch } from '../components/ui.jsx';
+import { AgentIcon, AgentsRow, Avatar, Empty, Loading, RoleDot, SecHead, useFeedback, useFetch } from '../components/ui.jsx';
 import CompBuilder, { emptySlots } from '../components/CompBuilder.jsx';
 import MetaCompList from '../components/MetaCompList.jsx';
 
@@ -58,6 +58,7 @@ export default function MapDetail() {
   const loadHistory = async () => {
     const list = await api.get('/api/team-comps');
     setAllHistory(list);
+    window.dispatchEvent(new Event('team-comps-changed'));
     return list;
   };
 
@@ -186,11 +187,13 @@ export default function MapDetail() {
   return (
     <>
       <Link className="back" to="/mapas">← Todos os mapas</Link>
-      <div className="map-hero" style={map.splash ? { backgroundImage: `url('${map.splash}')` } : undefined}>
-        <span className={`badge ${map.inRotation ? 'on' : ''}`}>{map.inRotation ? 'Na rotação' : 'Fora da rotação'}</span>
-        <div className="row" style={{ alignItems: 'flex-end', marginTop: '.5rem' }}>
-          <h1 style={{ margin: 0 }}>{map.name}</h1>
-          <span className="spacer" />
+      <div className="map-hero">
+        {map.splash && <div className="map-hero-img" style={{ backgroundImage: `url('${map.splash}')` }} />}
+        <div className="map-hero-body">
+          <div className="map-hero-id">
+            <span className={`badge ${map.inRotation ? 'on' : ''}`}>{map.inRotation ? 'Na rotação' : 'Fora da rotação'}</span>
+            <h1>{map.name}</h1>
+          </div>
           <Link className="btn btn-primary" to={`/mapas/${id}/estrategias`}>
             Estratégias{strategies.data ? ` (${strategies.data.length})` : ''} →
           </Link>
@@ -198,43 +201,43 @@ export default function MapDetail() {
       </div>
 
       {/* ---------- Comp atual ---------- */}
-      <section ref={currentRef}>
+      <section className="section" ref={currentRef}>
         {!allHistory ? <Loading /> : !current ? (
-          <><h2>Comp do time</h2><Empty>Nenhuma comp confirmada para {map.name} ainda. Monte uma abaixo.</Empty></>
+          <>
+            <SecHead eyebrow="Comp do time" />
+            <Empty>Nenhuma comp confirmada para {map.name} ainda. Monte uma abaixo.</Empty>
+          </>
         ) : (
           <>
-            <div className="page-head" style={{ marginBottom: '.8rem' }}>
-              <div>
-                <h2>Comp do time{current.name && ` — ${current.name}`}</h2>
-                <div className="muted small">
-                  Confirmada por <b>{playerName(current.confirmedBy)}</b> em {fmtDateTime(current.confirmedAt)}
-                  {current.source && ` · base: ${current.source}`}
-                  {bench.length > 0 && ` · banco: ${bench.join(', ')}`}
-                </div>
+            <SecHead eyebrow="Comp do time" title={current.name || 'Comp padrão'}>
+              <div className="small muted">
+                Confirmada por <b>{playerName(current.confirmedBy)}</b> · <span className="mono">{fmtDateTime(current.confirmedAt)}</span>
+                {current.source && ` · base: ${current.source}`}
+                {bench.length > 0 && ` · banco: ${bench.join(', ')}`}
               </div>
-            </div>
+            </SecHead>
             <div className="team-comp">
               {current.slots.map((s) => (
                 <div className="slot-card" key={s.agent}>
                   <AgentIcon name={s.agent} size="lg" />
-                  <div className="agent-name">{s.agent}</div>
-                  <div className="small muted"><RoleDot role={role(s.agent)} />{role(s.agent)}</div>
-                  <div className="player-name">{playerName(s.player)}</div>
+                  <div>
+                    <div className="agent-name">{s.agent}</div>
+                    <div className="slot-role"><RoleDot role={role(s.agent)} />{role(s.agent)}</div>
+                  </div>
+                  <div className="slot-player"><Avatar username={s.player} size={22} /><span>{playerName(s.player)}</span></div>
                 </div>
               ))}
             </div>
-            {current.notes && <div className="card small" style={{ marginTop: '.8rem', whiteSpace: 'pre-wrap' }}>{current.notes}</div>}
+            {current.notes && <div className="card small" style={{ whiteSpace: 'pre-wrap' }}>{current.notes}</div>}
           </>
         )}
       </section>
 
       {/* ---------- 1. Escolher base: meta pro ou comp pronta ---------- */}
       <section className="section">
-        <div className="page-head" style={{ marginBottom: '.6rem' }}>
-          <div>
-            <h2>{current ? 'Trocar a comp' : 'Escolher comp'}</h2>
-            <div className="muted small">Clique em <b>Usar</b> para carregar no montador. Os players são sugeridos pelo histórico do time.</div>
-          </div>
+        <div className="sec-title">
+          <span className="eyebrow">{current ? 'Trocar a comp' : 'Escolher comp'}</span>
+          <div className="muted small">Clique em <b>Usar</b> para carregar no montador. Os players são sugeridos pelo histórico do time.</div>
         </div>
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected={tab === 'meta'} className={tab === 'meta' ? 'active' : ''} onClick={() => setTab('meta')}>
@@ -247,8 +250,8 @@ export default function MapDetail() {
 
         {tab === 'meta' && (
           <>
-            <div className="row" style={{ marginBottom: '.8rem' }}>
-              <select value={scope} onChange={(e) => setScope(e.target.value)} style={{ width: 'auto', minWidth: 220 }} aria-label="Recorte de eventos">
+            <div className="scope-row">
+              <select value={scope} onChange={(e) => setScope(e.target.value)} aria-label="Recorte de eventos">
                 <option value="recent">Meta atual (eventos recentes)</option>
                 <option value="season">Temporada VCT inteira</option>
                 {events.data?.length > 0 && (
@@ -283,21 +286,22 @@ export default function MapDetail() {
                   const inUse = isInUse(c.agents, slots);
                   const canDelete = isAdmin || c.createdBy === me.username;
                   return (
-                    <div className={`comp-item ${inUse ? 'in-use' : ''}`} key={c.id}>
+                    <div className={`comp-item custom ${inUse ? 'in-use' : ''}`} key={c.id}>
                       <AgentsRow agents={c.agents} />
-                      <div style={{ flex: 1, minWidth: 180 }}>
-                        <b>{c.name}</b>
-                        <div className="comp-names">
+                      <div style={{ minWidth: 0 }}>
+                        <div className="comp-title">{c.name}</div>
+                        <div className="comp-names wrap">
                           {full
                             ? [...slots].sort((a, b) => ROLES.indexOf(role(a.agent)) - ROLES.indexOf(role(b.agent)))
-                              .map((s) => `${s.agent} (${playerName(s.player)})`).join(' · ')
-                            : byRole(c.agents).join(' · ')}
+                              .map((s) => `${s.agent} (${playerName(s.player)})`).join(', ')
+                            : byRole(c.agents).join(', ')}
                         </div>
                         {c.notes && <div className="small muted" style={{ marginTop: 2 }}>{c.notes}</div>}
                       </div>
                       <span className="small muted">
                         {c.fromDefault ? 'Já foi padrão' : 'por'} {c.fromDefault ? `· ${fmtDate(c.createdAt)}` : `${playerName(c.createdBy)} · ${fmtDate(c.createdAt)}`}
                       </span>
+                      <div className="comp-action">
                       {inUse ? <span className="badge on">Em uso</span> : (
                         <>
                           {isAdmin && full && <button className="btn-sm btn-primary" onClick={() => setAsDefault({ ...c, slots })}>Definir como padrão</button>}
@@ -317,6 +321,7 @@ export default function MapDetail() {
                           }
                         }}>Excluir</button>
                       )}
+                      </div>
                     </div>
                   );
                 })}
@@ -327,15 +332,14 @@ export default function MapDetail() {
 
       {/* ---------- 2. Montador ---------- */}
       <section className="section" ref={builderRef}>
-        <div className="page-head" style={{ marginBottom: '.8rem' }}>
-          <div>
-            <h2>{isAdmin ? 'Montar e confirmar' : 'Montar sugestão'}</h2>
-            <div className="muted small">
-              Selecione um slot, clique no agente e escolha quem joga.{' '}
-              {isAdmin
-                ? 'Ao confirmar, vira a comp padrão do time neste mapa.'
-                : `Só ${adminNames} define a comp padrão. Envie a sua como sugestão.`}
-            </div>
+        <div className="sec-title">
+          <span className="eyebrow">Montador</span>
+          <h2>{isAdmin ? 'Montar e confirmar' : 'Montar sugestão'}</h2>
+          <div className="muted small">
+            Selecione um slot, clique no agente e escolha quem joga.{' '}
+            {isAdmin
+              ? 'Ao confirmar, vira a comp padrão do time neste mapa.'
+              : `Só ${adminNames} define a comp padrão. Envie a sua como sugestão.`}
           </div>
         </div>
         <div className="card">
@@ -347,7 +351,7 @@ export default function MapDetail() {
 
       {/* ---------- Histórico ---------- */}
       <section className="section">
-        <h2>Histórico de comps confirmadas</h2>
+        <span className="eyebrow">Histórico de comps confirmadas</span>
         {!history.length ? <Empty>Sem histórico ainda.</Empty> : (
           <div className="table-wrap">
             <table>
@@ -355,11 +359,11 @@ export default function MapDetail() {
               <tbody>
                 {history.map((c, i) => (
                   <tr key={c.id}>
-                    <td>{fmtDateTime(c.confirmedAt)} {i === 0 && <span className="badge on">Atual</span>}</td>
+                    <td className="date">{fmtDateTime(c.confirmedAt)} {i === 0 && <span className="badge on">Atual</span>}</td>
                     <td><div className="agents-row">{c.slots.map((s) => <AgentIcon key={s.agent} name={s.agent} size="sm" />)}</div></td>
                     <td className="small">{c.slots.map((s) => `${playerName(s.player)} (${s.agent})`).join(', ')}</td>
                     <td>{playerName(c.confirmedBy)}</td>
-                    <td className="num">
+                    <td style={{ textAlign: 'right' }}>
                       {i > 0 && <button className="btn-sm" onClick={() => { setDraft(draftFrom(c)); scrollTo(builderRef); }}>Reusar</button>}{' '}
                       {isAdmin && (
                         <button className="btn-sm btn-danger" onClick={async () => {

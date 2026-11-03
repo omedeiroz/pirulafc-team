@@ -1,0 +1,260 @@
+/* =========================================================================
+   Projetos — Foundations
+   Cores, tipografia e tokens base do design system.
+   ========================================================================= */
+
+/* ============================================================
+   THEME — light (default) e dark (Notion-like).
+   Aplicar dark via [data-theme="dark"] no <html> ou <body>.
+   ============================================================ */
+
+:root, [data-theme="light"] {
+  /* ---------- COLOR — Paper & Ink ---------------------------------------- */
+  --paper:           #F6F2EA;   /* bg base, quente */
+  --paper-2:         #EFE9DD;   /* bg recuado / hover */
+  --surface:         #FFFFFF;   /* cartões, modais */
+  --surface-sunken:  #FAF6EE;   /* dentro de cards, listas */
+
+  --ink-1:           #14110D;   /* fg primário */
+  --ink-2:           #5A5347;   /* fg secundário, labels */
+  --ink-3:           #9A9285;   /* fg terciário, placeholder */
+  --ink-4:           #C9C0AE;   /* fg desabilitado */
+
+  --line-1:          #E6DECF;   /* borda padrão */
+  --line-2:          #D7CEB9;   /* borda forte */
+  --line-3:          #F0EADB;   /* borda sutil / divider */
+
+  /* ---------- COLOR — Acento ---------------------------------------------- */
+  --accent:          #C8472A;   /* clay / terracota — ação primária */
+  --accent-hover:    #B03D22;
+  --accent-press:    #95331B;
+  --accent-soft:     #FBE4D8;   /* fundo de pill / toast */
+  --accent-ink:      #6E2412;   /* texto sobre soft */
+
+  /* ---------- COLOR — Semânticas ----------------------------------------- */
+  --ok:              #3F7A4B;   /* concluído */
+  --ok-soft:         #DCEBDF;
+  --ok-ink:          #1F4B2A;
+
+  --doing:           #2E63B8;   /* em andamento */
+  --doing-soft:      #DCE6F5;
+  --doing-ink:       #173766;
+
+  --todo:            #8C7A4B;   /* a fazer */
+  --todo-soft:       #EFE6CD;
+  --todo-ink:        #4D4220;
+
+  --warn:            #C68C2A;   /* atenção */
+  --warn-soft:      #F5E7C4;
+  --warn-ink:        #6E4A0F;
+
+  --danger:          #B53A2C;   /* erro / atrasado */
+  --danger-soft:     #F5D9D3;
+  --danger-ink:      #631810;
+
+  /* ---------- TYPE — Famílias -------------------------------------------- */
+  --font-sans:    'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:    'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* ---------- TYPE — Escala (base 16px) ---------------------------------- */
+  --fs-xs:    11px;   /* labels, meta, código pequeno */
+  --fs-sm:    13px;   /* corpo compacto, metadata */
+  --fs-base:  14px;   /* corpo UI padrão */
+  --fs-md:    16px;   /* corpo confortável */
+  --fs-lg:    18px;   /* subtítulos */
+  --fs-xl:    22px;   /* títulos de seção */
+  --fs-2xl:   28px;   /* títulos de página */
+  --fs-3xl:   36px;   /* display médio */
+  --fs-4xl:   48px;   /* display grande / hero */
+  --fs-5xl:   64px;   /* números grandes */
+
+  --lh-tight: 1.15;
+  --lh-snug:  1.3;
+  --lh-base:  1.5;
+  --lh-loose: 1.7;
+
+  --tracking-tight: -0.02em;
+  --tracking-snug:  -0.01em;
+  --tracking-base:   0;
+  --tracking-wide:   0.04em;
+  --tracking-mono:   0.02em;
+
+  /* ---------- SPACING ----------------------------------------------------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ---------- RADIUS ------------------------------------------------------ */
+  --radius-xs:  3px;
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  14px;
+  --radius-xl:  20px;
+  --radius-pill: 999px;
+
+  /* ---------- SHADOW (warm tinted) --------------------------------------- */
+  --shadow-xs: 0 1px 0 rgba(20, 17, 13, 0.04);
+  --shadow-sm: 0 1px 2px rgba(20, 17, 13, 0.06), 0 1px 0 rgba(20, 17, 13, 0.02);
+  --shadow-md: 0 4px 12px rgba(20, 17, 13, 0.07), 0 1px 2px rgba(20, 17, 13, 0.04);
+  --shadow-lg: 0 12px 32px rgba(20, 17, 13, 0.10), 0 2px 6px rgba(20, 17, 13, 0.05);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  /* ---------- MOTION ------------------------------------------------------ */
+  /* (motion + radius compartilhados entre temas — definidos abaixo) */
+}
+
+/* ============================================================
+   DARK — paleta inspirada no Notion dark.
+   Mantém a hierarquia paper → surface, com pretos quentes.
+   Acento clay levemente mais saturado e claro para legibilidade.
+   ============================================================ */
+[data-theme="dark"] {
+  --paper:           #191919;   /* bg base */
+  --paper-2:         #202020;   /* recuado / hover */
+  --surface:         #252525;   /* cartões, modais */
+  --surface-sunken:  #1E1E1E;   /* dentro de card */
+
+  --ink-1:           #E8E6E1;   /* fg primário */
+  --ink-2:           #9B968D;   /* fg secundário */
+  --ink-3:           #6F6B63;   /* fg terciário */
+  --ink-4:           #4A4641;   /* fg desabilitado */
+
+  --line-1:          #2E2E2E;   /* borda padrão */
+  --line-2:          #3A3A3A;   /* borda forte */
+  --line-3:          #232323;   /* divider sutil */
+
+  --accent:          #E26144;   /* clay mais claro/saturado p/ legibilidade */
+  --accent-hover:    #EE7458;
+  --accent-press:    #C84F36;
+  --accent-soft:     #3A201A;   /* clay deep para soft bg */
+  --accent-ink:      #F5C7B8;
+
+  --ok:              #5BA372;
+  --ok-soft:         #1F2E25;
+  --ok-ink:          #B7D9C3;
+
+  --doing:           #5C8FE0;
+  --doing-soft:      #1B263A;
+  --doing-ink:       #B7CDED;
+
+  --todo:            #B59E63;
+  --todo-soft:       #2A2418;
+  --todo-ink:        #D9C9A1;
+
+  --warn:            #DDA456;
+  --warn-soft:       #2D2317;
+  --warn-ink:        #E8C796;
+
+  --danger:          #D8593E;
+  --danger-soft:     #2E1A14;
+  --danger-ink:      #EFB1A0;
+
+  --shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Transições suaves ao trocar tema */
+html, body {
+  transition: background-color var(--dur-base) var(--ease-out),
+              color var(--dur-base) var(--ease-out);
+}
+
+:root, [data-theme="light"], [data-theme="dark"] {
+  /* ---------- MOTION (compartilhado) ------------------------------------- */
+  --ease-out:   cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast:   120ms;
+  --dur-base:   180ms;
+  --dur-slow:   280ms;
+}
+
+/* =========================================================================
+   Tipografia semântica — aplicar via classe ou herança
+   ========================================================================= */
+body, .body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: var(--lh-base);
+  color: var(--ink-1);
+  background: var(--paper);
+  font-feature-settings: 'ss01' on, 'cv01' on;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.h1, h1 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-3xl);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink-1);
+}
+.h2, h2 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--tracking-snug);
+  color: var(--ink-1);
+}
+.h3, h3 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: var(--lh-snug);
+  letter-spacing: var(--tracking-snug);
+  color: var(--ink-1);
+}
+.h4, h4 {
+  font-family: var(--font-sans);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+  color: var(--ink-1);
+}
+
+.display {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: var(--fs-5xl);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink-1);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.code, code, kbd, .mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  letter-spacing: var(--tracking-mono);
+}
+
+.meta {
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+
+.subtle {
+  color: var(--ink-3);
+}
