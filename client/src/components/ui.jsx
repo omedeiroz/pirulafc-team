@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Shuffle } from 'lucide-react';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
 import { isHttp, matchResult, ROLES } from '../utils.js';
@@ -37,6 +38,16 @@ export function Avatar({ username, size = 32 }) {
 // Função do agente: bolinha de 6px na cor da função.
 export function RoleDot({ role }) {
   return <span className={`role-dot role-${role}`} title={role} />;
+}
+
+// Logo da função: oficial (valorant-api) para Duelista/Controlador/Iniciador/Sentinela.
+// Flex não tem logo oficial, então usamos um próprio (setas cruzadas = "joga de tudo").
+export function RoleIcon({ role, size = 16 }) {
+  const { roleIcons = {} } = useData();
+  const style = { width: size, height: size };
+  if (roleIcons[role]) return <img className="role-icon" src={roleIcons[role]} alt="" title={role} style={style} />;
+  if (role === 'Flex') return <Shuffle className="role-icon" size={size} strokeWidth={1.8} aria-hidden="true" />;
+  return <RoleDot role={role} />;
 }
 
 export function ExtLink({ href, children }) {

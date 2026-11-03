@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { Camera } from 'lucide-react';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
-import { AgentIcon, Avatar, Empty, Loading, ResultBadge, RoleDot, useFeedback, useFetch } from '../components/ui.jsx';
+import { AgentIcon, Avatar, Empty, Loading, ResultBadge, RoleDot, RoleIcon, useFeedback, useFetch } from '../components/ui.jsx';
 import ImageCropper, { IMAGE_SIZES } from '../components/ImageCropper.jsx';
 import { RankBadge } from '../components/Rank.jsx';
 import ActStats from '../components/ActStats.jsx';
@@ -373,7 +373,7 @@ function RolesCard({ p, isMe, options, onChanged }) {
               return (
                 <button key={r} type="button" aria-pressed={on} className={`role-option ${on ? 'on' : ''}`}
                   disabled={!on && sel.length >= MAX_ROLES} onClick={() => toggle(r)}>
-                  <RoleDot role={r} />{r}
+                  <RoleIcon role={r} size={18} />{r}
                 </button>
               );
             })}
@@ -385,7 +385,7 @@ function RolesCard({ p, isMe, options, onChanged }) {
         </>
       ) : p.roles.length ? (
         <div className="role-options">
-          {p.roles.map((r) => <span key={r} className={`role-chip role-chip-${r} lg`}><RoleDot role={r} />{r}</span>)}
+          {p.roles.map((r) => <span key={r} className={`role-chip role-chip-${r} lg`}><RoleIcon role={r} size={18} />{r}</span>)}
         </div>
       ) : <p className="muted small">{isMe ? 'Você ainda não escolheu suas funções.' : 'Nenhuma função definida.'}</p>}
     </div>

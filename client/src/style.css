@@ -357,6 +357,7 @@ tr.clickable { cursor: pointer; }
 .role-option.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
 .role-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); font-size: 12px; font-weight: 500; }
 .role-chip.lg { height: 28px; padding: 0 10px; font-size: 13px; }
+.role-icon { flex: none; margin-right: 6px; object-fit: contain; }
 .role-chip .role-dot { display: none; }
 .role-chip-Controlador { background: var(--doing-soft); color: var(--doing-ink); }
 .role-chip-Iniciador { background: var(--ok-soft); color: var(--ok-ink); }
