@@ -285,8 +285,10 @@ tr.clickable { cursor: pointer; }
 .lineup-name { font-size: 15px; font-weight: 600; }
 .lineup-roles { min-height: 18px; font-size: 12px; color: var(--ink-2); }
 .lineup-foot { padding-top: 10px; border-top: 1px solid var(--line-1); }
-.lineup-foot b { font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
-.lineup-foot .rank-badge { font-size: 11px; min-width: 0; }
+.lineup-foot > b { flex: none; font-size: 26px; font-weight: 600; line-height: 1; letter-spacing: -.02em; }
+.lineup-foot .rank-badge { min-width: 0; font-size: 11px; }
+.lineup-foot .rank-badge > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lineup-foot .rank-badge b { font-weight: 500; }
 .cell-agent { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .cell-off { color: var(--ink-3); font-size: 12px; }
 
