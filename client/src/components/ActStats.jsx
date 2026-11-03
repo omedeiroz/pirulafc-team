@@ -107,7 +107,7 @@ export default function ActStats({ username, canRefresh, onRefreshed }) {
           )}
         </div>
       )}
-      {s.partial && <p className="muted small" style={{ marginBottom: 0 }}>Considerando as {s.matches} partidas mais recentes do ato.</p>}
+      {s.partial && <p className="muted small" style={{ marginBottom: 0 }}>Ainda buscando as partidas mais antigas do ato. Os números se completam em alguns minutos.</p>}
     </div>
   );
 }

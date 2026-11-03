@@ -55,6 +55,9 @@ async function cached(key, ttl, fn, force = false) {
   return p;
 }
 
+// Último valor guardado, mesmo vencido (para continuar de onde parou).
+const peek = (key) => store[key]?.value;
+
 const getJson = async (url) => JSON.parse(await fetchText(url));
 
-module.exports = { cached, getJson, fetchText };
+module.exports = { cached, peek, getJson, fetchText };
