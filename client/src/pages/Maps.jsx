@@ -35,7 +35,7 @@ export default function Maps() {
           <h1>Mapas &amp; Comps</h1>
           <div className="muted">
             Map pool atual: {on.length} mapas
-            {poolSource && <> (definido pelo <b>{poolSource.title}</b>)</>}. Clique num mapa para ver o meta e definir a comp do time.
+            {poolSource && <> (<b>{poolSource.title}</b>)</>}. Clique num mapa para ver o meta e definir a comp do time.
           </div>
         </div>
       </div>

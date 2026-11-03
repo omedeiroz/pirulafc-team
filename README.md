@@ -4,8 +4,8 @@ Site do time de Valorant para organizar comps por mapa, definir quem joga qual a
 
 ## O que tem
 
-- **Login fixo** (sem cadastro). Os usuários ficam em `src/users.js`, com a senha guardada como hash. Quem tem `role: 'coach'` (hoje o Gbzin) acessa e gerencia tudo, mas não entra nas comps nem no K/D/A.
-- **Mapas e comps**: rotação atual, comps do meta pro e montador de comp (agente + player). A comp confirmada fica salva, com histórico.
+- **Login fixo** (sem cadastro). Os usuários ficam em `src/users.js`, com a senha guardada como hash. Quem tem `role: 'coach'` (hoje ninguém) acessa e gerencia tudo, mas não entra nas comps nem no K/D/A. Quem saiu do time fica em `FORMER`: perde o login, mas o histórico continua aparecendo. Para trocar um username, registre em `RENAMED`: os dados salvos são migrados ao subir o servidor.
+- **Mapas e comps**: rotação atual do competitivo, comps do meta pro e montador de comp (agente + player). A comp confirmada fica salva, com histórico.
 - **Estratégias** (em cada mapa, botão "Estratégias"): quadro estilo Valoplant.
   - Minimapa oficial com callouts, agentes (nossos e inimigos), habilidades, spike, setas, linhas, lápis e texto.
   - Várias fases por jogada, desfazer/refazer, girar o mapa e "quem faz o quê".
@@ -26,7 +26,7 @@ Site do time de Valorant para organizar comps por mapa, definir quem joga qual a
 | Dado | Fonte |
 |---|---|
 | Comps do meta | API do [THESPIKE.GG](https://www.thespike.gg/valorant-stats/agents-compositions), **somente eventos oficiais do VCT** (Kickoff, Stages, Masters, Champions). Showmatch, Game Changers e Challengers ficam de fora. |
-| Map pool / rotação | Map pool do evento oficial do VCT mais recente (THESPIKE.GG) |
+| Map pool / rotação | Rotação do competitivo em `COMPETITIVE_POOL` (`src/spike.js`). A Riot não publica isso em API: atualizar a cada troca nas notas de atualização. |
 | Agentes, funções e imagens | [valorant-api.com](https://valorant-api.com) |
 
 As respostas ficam em cache (`data/api-cache.json`). Se alguma API cair, o site usa a última resposta válida.

@@ -36,7 +36,7 @@ module.exports = function profiles({ db, save, files, users, roleOf, agentNames,
     return {
       username: u.username,
       name: u.name,
-      teamRole: roleOf(u), // player | coach
+      teamRole: roleOf(u), // player | coach | former
       roles: p.roles || [],
       favoriteAgents: p.favoriteAgents || [],
       avatar: fileUrl(p.avatar),

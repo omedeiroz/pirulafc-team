@@ -1,5 +1,7 @@
 // Backup completo do time num JSON só: dados + imagens (base64).
 // Usado pelo `npm run exportar` e pelo card "Backup" do admin (baixar/importar pelo site).
+const { renameUsers } = require('./renames');
+
 const VERSION = 1;
 const MAX_FILES = 200;
 
@@ -45,6 +47,7 @@ async function importBackup(data, backup, putFile) {
   data.strategies ||= [];
   data.profiles ||= {};
   data.passwords ||= {};
+  renameUsers(data); // backup antigo ainda tem os usernames velhos
   return {
     comps: data.teamComps.length,
     suggestions: data.customComps.length,

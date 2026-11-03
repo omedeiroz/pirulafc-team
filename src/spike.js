@@ -1,4 +1,4 @@
-// Tudo sobre mapas, map pool e comps vem da API pública do THESPIKE.GG,
+// Catálogo de mapas e comps vêm da API pública do THESPIKE.GG,
 // usando SOMENTE eventos oficiais do VCT (Kickoff, Stages, Masters, Champions).
 // Showmatches, Game Changers, Challengers e Ascension ficam de fora.
 const { cached, getJson, fetchText } = require('./remote');
@@ -10,6 +10,13 @@ const RECENT_DAYS = 100; // "meta atual" = eventos que começaram nos últimos N
 
 // A busca rápida do site só casa palavras soltas, então varremos alguns termos.
 const SEARCH_TERMS = ['Kickoff', 'Stage 1', 'Stage 2', 'Stage 3', 'Masters', 'Champions', 'Americas', 'EMEA', 'Pacific', 'China'];
+
+// Rotação do competitivo (ranqueada). A Riot não publica isso em API e o map pool do VCT não acompanha
+// o ranqueado, então fica aqui: atualizar a cada troca de rotação nas notas de atualização.
+const COMPETITIVE_POOL = {
+  title: 'Patch 13.08 (Temporada 2026, Ato 6)',
+  maps: ['Abyss', 'Bind', 'Corrode', 'Haven', 'Lotus', 'Summit', 'Sunset'],
+};
 
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -61,14 +68,15 @@ function vctEvents(force = false) {
   }, force);
 }
 
-// Mapas + rotação atual (= map pool do evento oficial mais recente que tenha pool definido).
+// Catálogo + rotação do competitivo. Mapa da rotação que o THESPIKE ainda não lista entra sem spikeId (sem meta pro).
 async function maps(force = false) {
-  const [catalog, events] = await Promise.all([mapCatalog(force), vctEvents(force)]);
-  const poolEvent = events.find((e) => e.mapPool.length);
-  const pool = new Set(poolEvent?.mapPool || []);
+  const catalog = await mapCatalog(force);
+  const pool = new Set(COMPETITIVE_POOL.maps);
+  const missing = COMPETITIVE_POOL.maps.filter((name) => !catalog.some((m) => m.name === name));
   return {
-    poolSource: poolEvent ? { id: poolEvent.id, title: poolEvent.title } : null,
-    maps: catalog.map((m) => ({ ...m, inRotation: pool.has(m.name) })),
+    poolSource: { title: COMPETITIVE_POOL.title },
+    maps: [...catalog, ...missing.map((name) => ({ id: slug(name), name, spikeId: null }))]
+      .map((m) => ({ ...m, inRotation: pool.has(m.name) })),
   };
 }
 
@@ -82,6 +90,7 @@ function eventsForScope(events, scope) {
 // Soma as comps de vários eventos para um mapa. Chave = conjunto de agentes (ordem não importa).
 async function metaComps(spikeMapId, scope = 'recent', force = false) {
   const events = eventsForScope(await vctEvents(force), scope);
+  if (!spikeMapId) return { events, comps: [] };
   const perEvent = await Promise.allSettled(
     events.map((e) =>
       cached(`spike:comps:${e.id}:${spikeMapId}`, e.status === 'ongoing' ? 3 * H : 48 * H,

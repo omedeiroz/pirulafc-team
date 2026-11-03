@@ -140,6 +140,7 @@ export function MatchForm({ tournamentId, match, teamComps, onClose, onSaved }) 
 }
 
 function Row({ r, i, setRow, players, agents }) {
+  const { playerName } = useData();
   const num = (k, ph) => (
     <input type="number" min={0} placeholder={ph} value={val(r[k])} onChange={(e) => setRow(i, k, e.target.value)} />
   );
@@ -148,6 +149,7 @@ function Row({ r, i, setRow, players, agents }) {
       <select value={r.player} onChange={(e) => setRow(i, 'player', e.target.value)} aria-label={`Player ${i + 1}`}>
         <option value="">Player…</option>
         {players.map((p) => <option key={p.username} value={p.username}>{p.name}</option>)}
+        {r.player && !players.some((p) => p.username === r.player) && <option value={r.player}>{playerName(r.player)}</option>}
       </select>
       <select value={r.agent} onChange={(e) => setRow(i, 'agent', e.target.value)} aria-label={`Agente ${i + 1}`}>
         <option value="">Agente…</option>

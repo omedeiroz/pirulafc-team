@@ -1,4 +1,4 @@
-// Dados globais do boot: usuário logado, players, agentes (valorant-api) e mapas/rotação (THESPIKE, VCT).
+// Dados globais do boot: usuário logado, players, agentes (valorant-api) e mapas/rotação do competitivo.
 import { createContext, useContext, useMemo } from 'react';
 
 const DataContext = createContext(null);
@@ -6,8 +6,8 @@ const DataContext = createContext(null);
 export function DataProvider({ value, children }) {
   const helpers = useMemo(() => {
     const agentsByName = Object.fromEntries(value.agents.map((a) => [a.name, a]));
-    // Todo mundo (players + coach), pra exibir nomes, fotos e "confirmada por".
-    const people = [...value.players, ...(value.staff || [])];
+    // Todo mundo (players, coach e ex-jogadores), pra exibir nomes, fotos e "confirmada por".
+    const people = [...value.players, ...(value.staff || []), ...(value.former || [])];
     const peopleByUser = Object.fromEntries(people.map((p) => [p.username, p]));
     const mapsById = Object.fromEntries(value.maps.map((m) => [m.id, m]));
     return {

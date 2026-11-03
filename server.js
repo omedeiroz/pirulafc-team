@@ -20,6 +20,8 @@ const USER_NAMES = new Set(USERS.map((u) => u.username));
 const roleOf = (u) => u.role || 'player';
 // Só quem joga pode ser escalado em comp ou ter K/D/A; o coach não entra.
 const PLAYER_NAMES = new Set(USERS.filter((u) => roleOf(u) === 'player').map((u) => u.username));
+// Partidas antigas mantêm as linhas de quem saiu do time.
+const STAT_NAMES = new Set([...PLAYER_NAMES, ...USERS.FORMER.map((u) => u.username)]);
 
 const app = express();
 app.disable('x-powered-by');
@@ -151,7 +153,7 @@ async function validAgents(agents) {
 
 // ---------- Perfis (funções, favoritos, foto, banner) ----------
 
-const profiles = createProfiles({ db, save, files: dbStore.files, users: USERS, roleOf, agentNames, wrap });
+const profiles = createProfiles({ db, save, files: dbStore.files, users: [...USERS, ...USERS.FORMER], roleOf, agentNames, wrap });
 app.use('/api', profiles.router);
 
 // ---------- Estratégias (quadro estilo Valoplant) ----------
@@ -213,7 +215,7 @@ app.post('/api/me/password', (req, res) => {
   res.json(meInfo(u));
 });
 
-// Tudo que o front precisa no boot. Mapas/rotação (THESPIKE, VCT) e agentes (valorant-api) são dinâmicos.
+// Tudo que o front precisa no boot. Mapas (THESPIKE), rotação do competitivo (src/spike.js) e agentes (valorant-api) são dinâmicos.
 app.get('/api/bootstrap', wrap(async (req, res) => {
   const [{ maps, poolSource }, agents, images] = await Promise.all([
     spike.maps(),
@@ -224,6 +226,7 @@ app.get('/api/bootstrap', wrap(async (req, res) => {
     // players = line-up (entra nas comps); staff = coach etc. (só aparece como autor das ações)
     players: USERS.filter((u) => roleOf(u) === 'player').map((u) => profiles.publicProfile(u.username)),
     staff: USERS.filter((u) => roleOf(u) !== 'player').map((u) => ({ ...profiles.publicProfile(u.username), role: roleOf(u) })),
+    former: USERS.FORMER.map((u) => profiles.publicProfile(u.username)), // ex-jogadores: só para exibir o histórico
     roleOptions: profiles.ROLE_OPTIONS,
     regions: profiles.REGIONS,
     admins: USERS.filter((u) => u.admin).map((u) => u.username),
@@ -431,7 +434,7 @@ async function cleanMatch(body) {
     vod: /^https?:\/\//i.test(str(body.vod, 500)) ? str(body.vod, 500) : '',
     notes: str(body.notes, 1000),
     stats: stats
-      .filter((s) => PLAYER_NAMES.has(s.player))
+      .filter((s) => STAT_NAMES.has(s.player))
       .slice(0, 5)
       .map((s) => ({
         player: s.player,

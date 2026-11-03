@@ -2,6 +2,7 @@
 // Mapas, agentes e meta vêm das APIs. O armazenamento (arquivo local ou MongoDB) fica em storage.js.
 const crypto = require('crypto');
 const { createStorage, DATA_DIR } = require('./storage');
+const { renameUsers } = require('./renames');
 
 // Objeto único, preenchido no init(). Os módulos guardam a referência, então nunca é trocado, só atualizado.
 const data = {};
@@ -20,7 +21,7 @@ function withDefaults(d) {
 
 async function init() {
   storage = await createStorage();
-  Object.assign(data, withDefaults((await storage.loadDb()) || {}));
+  Object.assign(data, renameUsers(withDefaults((await storage.loadDb()) || {})));
   await storage.saveDb(data);
   console.log(`[db] dados em: ${storage.kind}`);
   return storage;
