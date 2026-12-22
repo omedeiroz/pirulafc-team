@@ -125,7 +125,7 @@ function Shell({ me, onLogout, children }) {
     <div className="main" ref={mainRef}>
       {me.mustChangePassword && pathname !== '/perfil' && (
         <div className="warn-bar">
-          Você ainda está usando a senha padrão. <Link to="/perfil#senha">Trocar agora</Link>
+          {me.passwordResetBy ? 'Sua senha foi redefinida pelo admin. Escolha uma só sua.' : 'Você ainda está usando a senha padrão.'} <Link to="/perfil#senha">Trocar agora</Link>
         </div>
       )}
       <Topbar me={me} onLogout={onLogout} />

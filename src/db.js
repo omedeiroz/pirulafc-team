@@ -16,6 +16,7 @@ function withDefaults(d) {
   d.strategies ||= []; // quadros de estratégia por mapa
   d.profiles ||= {}; // username -> { roles, favoriteAgents, avatar, banner, riotId, region }
   d.passwords ||= {}; // username -> hash "salt:hash" (senha trocada pelo próprio usuário; substitui a de users.js)
+  d.tempPasswords ||= {}; // username -> { by, at }: senha temporária dada pelo admin, até a pessoa trocar
   return d;
 }
 

@@ -14,11 +14,13 @@ const MAX_FAVS = 3;
 
 export default function Profile() {
   const params = useParams();
-  const { me, person, agents, maps, admins = [], roleOptions = [], regions = ['br'], reloadBoot, mapName } = useData();
+  const { me, person, agents, maps, players, staff = [], admins = [], roleOptions = [], regions = ['br'], reloadBoot, mapName } = useData();
   const username = params.username || me.username;
   const p = person(username);
   const isMe = username === me.username;
   const isCoach = p?.teamRole === 'coach';
+  // O admin redefine a senha dos outros; ex-jogadores não têm login.
+  const canReset = !!me.admin && !isMe && [...players, ...staff].some((x) => x.username === username);
   const [rankKey, setRankKey] = useState(0); // muda ao clicar em Atualizar, para recarregar o elo do topo
 
   const tournaments = useFetch('/api/tournaments');
@@ -55,11 +57,12 @@ export default function Profile() {
         )} />
       ) : <Loading />}
 
-      {(!isCoach || isMe) && (
+      {(!isCoach || isMe || canReset) && (
         <div className="profile-grid" id="editar-perfil">
           {!isCoach && <RolesCard p={p} isMe={isMe} options={roleOptions} onChanged={reloadBoot} />}
           {!isCoach && (isMe || p.riotId) && <RiotIdCard p={p} isMe={isMe} regions={regions} onChanged={reloadBoot} />}
           {isMe && <PasswordCard />}
+          {canReset && <ResetPasswordCard key={p.username} p={p} />}
           {isMe && me.admin && <BackupCard />}
         </div>
       )}
@@ -190,7 +193,9 @@ function PasswordCard() {
     <div className={`card ${me.mustChangePassword ? 'card-warn' : ''}`} id="senha" ref={ref}>
       <div className="card-head"><h3>Trocar senha</h3></div>
       {me.mustChangePassword && (
-        <p className="small" style={{ color: 'var(--warn)', marginTop: 0 }}>Você ainda está com a senha padrão. Troque antes de compartilhar o site.</p>
+        <p className="small" style={{ color: 'var(--warn)', marginTop: 0 }}>{me.passwordResetBy
+          ? 'Você está com uma senha temporária, criada pelo admin. Escolha uma só sua.'
+          : 'Você ainda está com a senha padrão. Troque antes de compartilhar o site.'}</p>
       )}
       <form onSubmit={submit}>
         <input type="text" autoComplete="username" value={me.username} readOnly hidden />
@@ -259,6 +264,55 @@ function BackupCard() {
       </div>
       <input ref={input} type="file" accept="application/json,.json" hidden
         onChange={(e) => { importFile(e.target.files[0]); e.target.value = ''; }} />
+    </div>
+  );
+}
+
+// ---------- Redefinir a senha de outra pessoa (só admin) ----------
+function ResetPasswordCard({ p }) {
+  const { notify, confirm } = useFeedback();
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const reset = async () => {
+    const ok = await confirm(`Redefinir a senha de ${p.name}? A senha atual para de funcionar e os aparelhos logados são desconectados.`);
+    if (!ok) return;
+    setBusy(true);
+    try {
+      const r = await api.post(`/api/admin/users/${p.username}/reset-password`);
+      setPassword(r.password);
+    } catch (e) {
+      notify(e.message, true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(password);
+      notify('Senha copiada');
+    } catch {
+      notify('Não consegui copiar. Selecione e copie na mão.', true);
+    }
+  };
+
+  return (
+    <div className="card">
+      <div className="card-head"><h3>Senha de {p.name}</h3></div>
+      {password ? (
+        <>
+          <p className="muted small">Senha temporária. Ela só aparece agora: envie para {p.name} em particular.</p>
+          <div className="row temp-password">
+            <code>{password}</code>
+            <button className="btn-sm" onClick={copy}>Copiar</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="muted small">Esqueceu a senha? Crie uma temporária. No próximo acesso, o site pede para {p.name} escolher outra.</p>
+          <button className="btn-sm" style={{ marginTop: 12 }} disabled={busy} onClick={reset}>{busy ? 'Criando…' : 'Redefinir senha'}</button>
+        </>
+      )}
     </div>
   );
 }

@@ -12,7 +12,7 @@ function walk(node) {
 }
 
 function renameUsers(data) {
-  for (const obj of [data.profiles, data.passwords]) {
+  for (const obj of [data.profiles, data.passwords, data.tempPasswords]) {
     for (const [from, to] of Object.entries(RENAMED)) {
       if (!obj || !(from in obj)) continue;
       if (!(to in obj)) obj[to] = obj[from];

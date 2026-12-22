@@ -329,6 +329,8 @@ td.small { white-space: normal; min-width: 240px; }
 .zoom-row input[type=range] { flex: 1; border: 0; background: none; }
 
 /* ---------- Perfil ---------- */
+.temp-password { margin-top: 12px; gap: 16px; }
+.temp-password code { font-size: 24px; font-weight: 600; letter-spacing: .04em; user-select: all; }
 .avatar { flex: none; display: inline-grid; place-items: center; overflow: hidden; border-radius: 50%; background: var(--raised); color: var(--ink-1); font-weight: 500; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .profile-id { min-height: 300px; display: flex; align-items: flex-end; gap: 20px 30px; flex-wrap: wrap; }

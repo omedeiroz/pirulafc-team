@@ -26,7 +26,7 @@ function validateBackup(b) {
   for (const k of ['customComps', 'teamComps', 'tournaments', 'strategies']) {
     if (b.data[k] !== undefined && !Array.isArray(b.data[k])) throw new Error(`Backup corrompido (${k})`);
   }
-  for (const k of ['profiles', 'passwords']) {
+  for (const k of ['profiles', 'passwords', 'tempPasswords']) {
     if (b.data[k] !== undefined && (typeof b.data[k] !== 'object' || Array.isArray(b.data[k]))) throw new Error(`Backup corrompido (${k})`);
   }
   const names = Object.keys(b.files || {});
@@ -47,6 +47,7 @@ async function importBackup(data, backup, putFile) {
   data.strategies ||= [];
   data.profiles ||= {};
   data.passwords ||= {};
+  data.tempPasswords ||= {};
   renameUsers(data); // backup antigo ainda tem os usernames velhos
   return {
     comps: data.teamComps.length,

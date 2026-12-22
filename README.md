@@ -111,6 +111,9 @@ No plano grátis, o site dorme após ~15 min sem acesso; o primeiro acesso depoi
 ## Trocar senha
 
 Cada usuário pode trocar a própria senha no perfil. Trocar a senha desconecta os outros aparelhos logados.
+
+Se alguém esquecer a senha, o admin abre o perfil da pessoa e usa *Redefinir senha*. O site cria uma senha temporária, mostrada uma única vez, desconecta os aparelhos dela e pede para trocar no próximo acesso.
+
 A senha inicial de cada conta fica em `src/users.js` e é usada até a pessoa trocar. Para mudar a senha inicial:
 
 ```bash

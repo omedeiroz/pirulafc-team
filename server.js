@@ -87,8 +87,22 @@ function sessionCookie(req, username) {
   return `session=${makeToken(username)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${SESSION_DAYS * 86400}${secure}`;
 }
 
-// Quem ainda usa a senha inicial de users.js recebe um aviso para trocar.
-const meInfo = (u) => ({ username: u.username, name: u.name, role: roleOf(u), admin: !!u.admin, mustChangePassword: !db.passwords[u.username] });
+// Senha temporária fácil de ditar (sem 0/O, 1/l/i): "abcd-efgh-jkmn".
+const TEMP_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+function tempPassword() {
+  const group = () => Array.from({ length: 4 }, () => TEMP_ALPHABET[crypto.randomInt(TEMP_ALPHABET.length)]).join('');
+  return `${group()}-${group()}-${group()}`;
+}
+
+// Quem usa a senha inicial de users.js, ou uma temporária dada pelo admin, recebe um aviso para trocar.
+const meInfo = (u) => ({
+  username: u.username,
+  name: u.name,
+  role: roleOf(u),
+  admin: !!u.admin,
+  mustChangePassword: !db.passwords[u.username] || !!db.tempPasswords?.[u.username],
+  passwordResetBy: db.tempPasswords?.[u.username]?.by || null,
+});
 
 const loginAttempts = new Map(); // ip -> { count, until }
 
@@ -210,9 +224,26 @@ app.post('/api/me/password', (req, res) => {
   if (next === current) return bad(res, 'A nova senha precisa ser diferente da atual');
   if (next.toLowerCase() === 'teste123') return bad(res, 'Escolha uma senha diferente da padrão');
   db.passwords[u.username] = hashPassword(next);
+  if (db.tempPasswords) delete db.tempPasswords[u.username];
   save();
   res.setHeader('Set-Cookie', sessionCookie(req, u.username));
   res.json(meInfo(u));
+});
+
+// Só admin: dá uma senha temporária para quem esqueceu a sua. Ela aparece uma vez nesta resposta e fica salva só como hash.
+// Derruba as sessões abertas da pessoa, que vê o aviso de quem redefiniu até escolher uma senha própria.
+app.post('/api/admin/users/:username/reset-password', (req, res) => {
+  if (!isAdmin(req.user)) return forbidden(res, 'Só o admin pode redefinir senhas');
+  const u = USERS.find((x) => x.username === req.params.username);
+  if (!u) return res.status(404).json({ error: 'Usuário não encontrado' });
+  if (u.username === req.user) return bad(res, 'Para a sua própria senha, use "Trocar senha"');
+  const password = tempPassword();
+  db.passwords[u.username] = hashPassword(password);
+  (db.tempPasswords ||= {})[u.username] = { by: req.user, at: new Date().toISOString() };
+  save();
+  console.log(`[auth] ${req.user} redefiniu a senha de ${u.username}`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ password });
 });
 
 // Tudo que o front precisa no boot. Mapas (THESPIKE), rotação do competitivo (src/spike.js) e agentes (valorant-api) são dinâmicos.
