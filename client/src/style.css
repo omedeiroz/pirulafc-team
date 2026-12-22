@@ -63,7 +63,7 @@ label { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 400; c
 
 /* ---------- Estrutura ---------- */
 /* isolation: o cenário (.scene) usa z-index negativo e fica preso aqui dentro. */
-.main { position: relative; isolation: isolate; height: 100vh; height: 100dvh; overflow-y: auto; background: var(--paper); display: flex; flex-direction: column; }
+.main { position: relative; isolation: isolate; height: 100vh; height: 100dvh; overflow: hidden auto; background: var(--paper); display: flex; flex-direction: column; }
 .topbar { flex: none; padding: 20px var(--side); display: flex; align-items: center; gap: 4px 30px; }
 .brand { font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; margin-right: 14px; }
 .nav { display: flex; gap: 30px; }
@@ -114,7 +114,7 @@ section { scroll-margin-top: 16px; }
 
 /* ---------- Mapas ---------- */
 .lobby { flex: 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: -40px; }
-.lobby-list { flex: 1 1 340px; align-self: center; display: flex; flex-direction: column; align-items: flex-start; }
+.lobby-list { flex: 1 1 300px; align-self: center; display: flex; flex-direction: column; align-items: flex-start; }
 .lobby-title { margin-bottom: 14px; font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
 .lobby-map, .lobby-map:hover:not(:disabled) { padding: 0; background: none; font-size: 25px; font-weight: 500; line-height: 1.2; align-items: baseline; align-content: center; gap: 14px; color: #D5D8D8; }
 .lobby-map:hover:not(:disabled) { color: #FFFFFF; }
@@ -122,16 +122,16 @@ section { scroll-margin-top: 16px; }
 .lobby-map.active { min-height: 104px; margin-left: -4px; font-size: clamp(60px, 7vw, 96px); font-weight: 600; letter-spacing: -.035em; line-height: 1.06; color: var(--ink-1); }
 .lobby-off { max-width: 420px; margin-top: 22px; color: #C6CACB; }
 .lobby-off a { color: inherit; }
-.lobby-comp { flex: 0 1 680px; min-width: 0; }
+.lobby-comp { flex: 3 1 560px; max-width: 800px; min-width: 0; }
 .lobby-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 28px; }
 .lobby-foot b { font-size: 18px; }
 .lobby-empty { max-width: 400px; }
 .lobby-empty p { margin-bottom: 16px; font-size: 20px; }
 
 .map-hero { min-height: 500px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; }
-.map-hero-id { flex: 1 1 320px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.map-hero-id { flex: 1 1 300px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .map-hero-id .btn { margin-top: 14px; }
-.map-hero .comp-lineup { flex: 0 1 680px; }
+.map-hero .comp-lineup { flex: 3 1 560px; max-width: 800px; }
 .map-hero-empty { flex: 0 1 400px; font-size: 20px; }
 .comp-about { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 60px; }
 .comp-about > div { flex: 1 1 340px; }
@@ -154,18 +154,18 @@ section { scroll-margin-top: 16px; }
 .role-Iniciador { background: var(--role-iniciador); }
 .role-Sentinela { background: var(--role-sentinela); }
 
-/* Jogadores em pé, com a arte do agente */
-.portrait { --tone: var(--raised); position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-bottom: 1px solid #565C60; }
-.portrait::before { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(180deg, transparent, var(--tone)); opacity: .38; }
-.portrait-Controlador { --tone: var(--role-controlador); }
-.portrait-Duelista { --tone: var(--role-duelista); }
-.portrait-Iniciador { --tone: var(--role-iniciador); }
-.portrait-Sentinela { --tone: var(--role-sentinela); }
-.portrait > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; filter: saturate(.8); }
+/* Jogadores em pé, com a arte do agente.
+   A arte vem de corpo inteiro e com margem: ela é ampliada a partir da cabeça e some na altura das pernas.
+   Armas e efeitos podem passar para o lado (overflow-x visível); só a parte de baixo é cortada. */
+.portrait { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; aspect-ratio: 1 / 2; overflow-x: visible; overflow-y: clip; }
+.portrait > img {
+  position: absolute; top: 0; left: 50%; height: 135%; width: auto; max-width: none; transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 74%); mask-image: linear-gradient(180deg, #000 58%, transparent 74%);
+}
 .portrait > .agent-icon, .portrait > .avatar { position: relative; margin-bottom: 20px; }
-.comp-lineup { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.comp-lineup { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .comp-person { min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; text-decoration: none; }
-.comp-person b { max-width: 100%; margin-top: 12px; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comp-person b { position: relative; max-width: 100%; margin-top: 4px; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Listas de comps ---------- */
 .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
@@ -261,7 +261,7 @@ td.small { white-space: normal; min-width: 240px; }
 .lineup-person { min-width: 0; display: flex; flex-direction: column; gap: 4px; text-decoration: none; }
 .lineup-line { display: flex; justify-content: space-between; gap: 8px; }
 .lineup-line b { font-size: 22px; line-height: 1.3; }
-.lineup-person .portrait { margin-bottom: 10px; }
+.lineup-person .portrait { aspect-ratio: 5 / 8; margin-bottom: 6px; }
 .lineup-person .agents-row { margin-top: 10px; }
 .staff-row { display: flex; flex-wrap: wrap; gap: 16px 40px; }
 .staff-row a { display: flex; align-items: center; gap: 12px; text-decoration: none; }
@@ -446,8 +446,9 @@ td.small { white-space: normal; min-width: 240px; }
   .lobby-map.active { min-height: 76px; }
   .lobby-foot .btn, .lobby-empty .btn { width: 100%; }
   .map-hero { min-height: 0; }
-  .map-hero .comp-lineup, .comp-about > p { flex: 1 1 100%; }
-  .comp-lineup { gap: 6px; }
+  .map-hero .comp-lineup, .comp-about > p { flex: 1 1 100%; max-width: none; }
+  .comp-lineup { gap: 4px; }
+  .comp-person .portrait { aspect-ratio: 2 / 5; }
   .comp-person b { font-size: 15px; }
   .comp-person .muted { font-size: 14px; }
   .comp-person .agent-icon.xl { width: 44px; height: 44px; margin-bottom: 10px; }
