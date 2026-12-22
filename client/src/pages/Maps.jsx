@@ -6,7 +6,7 @@ import { latestByMap, readLastMap, record } from '../utils.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-// Um mapa por vez ocupa a tela; a lista troca o cenário e a comp.
+// Um mapa por vez ocupa a tela; a barra do topo troca o cenário e a comp.
 export default function Maps() {
   const { maps } = useData();
   const { data: teamComps, loading } = useFetch('/api/team-comps');
@@ -38,35 +38,19 @@ export default function Maps() {
   return (
     <div className="lobby">
       <Scene src={selected.splash} tall />
-      <section className="lobby-list">
-        <h1 className="lobby-title">Mapas da rotação</h1>
+      <h1 className="sr-only">Mapas da rotação</h1>
+      <div className="lobby-maps" role="group" aria-label="Mapas da rotação">
         {on.map((m) => (
           <button key={m.id} type="button" className={`lobby-map ${m === selected ? 'active' : ''}`}
             aria-pressed={m === selected} onClick={() => setPicked(m.id)}>
             <span>{m.name}</span>{m !== selected && <small>{hint(m)}</small>}
           </button>
         ))}
-        {off.length > 0 && (
-          <p className="lobby-off">
-            Fora da rotação: {off.map((m, i) => <span key={m.id}>{i > 0 && ', '}<Link to={`/mapas/${m.id}`}>{m.name}</Link></span>)}
-          </p>
-        )}
-      </section>
+      </div>
 
       <section className="lobby-comp" aria-live="polite">
         {loading ? <Loading /> : comp ? (
-          <>
-            <CompPodium slots={comp.slots} mapId={selected.id} tournaments={tournaments.data} />
-            <div className="lobby-foot">
-              <div>
-                <b>{comp.name || 'Comp padrão'}</b>
-                <div className="muted">
-                  {rec.wr != null ? `${plural(rec.w, 'vitória', 'vitórias')} e ${plural(rec.l, 'derrota', 'derrotas')}` : 'Nenhuma partida registrada'}
-                </div>
-              </div>
-              <Link className="btn btn-primary" to={`/mapas/${selected.id}`}>Abrir {selected.name}</Link>
-            </div>
-          </>
+          <CompPodium slots={comp.slots} mapId={selected.id} tournaments={tournaments.data} />
         ) : (
           <div className="lobby-empty">
             <p>{selected.name} ainda não tem comp. Veja o que os times pro usam e monte a do time.</p>
@@ -74,6 +58,23 @@ export default function Maps() {
           </div>
         )}
       </section>
+
+      <div className="lobby-foot">
+        {comp && (
+          <div>
+            <b>{comp.name || 'Comp padrão'}</b>
+            <div className="muted">
+              {rec.wr != null ? `${plural(rec.w, 'vitória', 'vitórias')} e ${plural(rec.l, 'derrota', 'derrotas')}` : 'Nenhuma partida registrada'}
+            </div>
+          </div>
+        )}
+        {off.length > 0 && (
+          <p className="lobby-off">
+            Fora da rotação: {off.map((m, i) => <span key={m.id}>{i > 0 && ', '}<Link to={`/mapas/${m.id}`}>{m.name}</Link></span>)}
+          </p>
+        )}
+        {comp && <Link className="btn btn-primary" to={`/mapas/${selected.id}`}>Abrir {selected.name}</Link>}
+      </div>
     </div>
   );
 }

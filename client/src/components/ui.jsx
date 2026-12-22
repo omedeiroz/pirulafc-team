@@ -86,44 +86,33 @@ export function AgentPortrait({ name, className = '' }) {
   );
 }
 
-// Comp do time em pé, como na tela de fim de partida: o destaque no meio e uma placa na frente de cada um.
-// Os números são as médias dos campeonatos naquele mapa; sem partidas no mapa, a placa mostra só a função.
+// Comp do time: cinco colunas iguais, com o agente em cima e o jogador embaixo.
+// Os números são as médias dos campeonatos naquele mapa; sem partidas no mapa, mostra só a função.
 export function CompPodium({ slots, mapId, tournaments }) {
   const { playerName, role } = useData();
-  const matches = (tournaments || []).flatMap((t) => t.matches);
-  const onMap = aggregateStats(matches.filter((m) => m.map === mapId));
-  const overall = aggregateStats(matches);
-  const acsIn = (list, s) => list.find((x) => x.player === s.player)?.acs ?? -1;
-  const best = (list) => {
-    const top = [...slots].sort((a, b) => acsIn(list, b) - acsIn(list, a))[0];
-    return top && acsIn(list, top) >= 0 ? top : null;
-  };
-
-  // No meio: maior ACS no mapa; sem dados, maior ACS geral; sem nada, o duelista.
-  const mvp = best(onMap);
-  const center = mvp || best(overall) || slots.find((s) => role(s.agent) === 'Duelista') || slots[0];
-  const rest = slots.filter((s) => s !== center);
-  const order = [...rest.slice(0, 2), center, ...rest.slice(2)];
+  const onMap = aggregateStats((tournaments || []).flatMap((t) => t.matches).filter((m) => m.map === mapId));
+  const statsOf = (s) => onMap.find((x) => x.player === s.player);
+  const topAcs = Math.max(...slots.map((s) => statsOf(s)?.acs ?? -1));
 
   return (
     <div className="podium">
-      {order.map((s) => {
-        const st = onMap.find((x) => x.player === s.player);
+      {slots.map((s) => {
+        const st = statsOf(s);
         const avg = (n) => Math.round(n / st.maps);
         return (
-          <Link key={s.agent} to={`/jogadores/${s.player}`} className={`podium-person ${s === center ? 'center' : ''}`}>
+          <Link key={s.agent} to={`/jogadores/${s.player}`} className="podium-person">
+            <span className="podium-agent">{s.agent}</span>
             <AgentPortrait name={s.agent} className="podium-art" />
-            <span className="podium-plate">
-              {s === mvp && <span className="podium-mvp">MVP</span>}
-              <span className="podium-agent">{s.agent}</span>
+            <span className="podium-name">
               <b>{playerName(s.player)}</b>
-              {st ? (
-                <>
-                  <span className="podium-kda" title="Média de abates, mortes e assistências por mapa">{avg(st.k)} / {avg(st.d)} / {avg(st.a)}</span>
-                  <span className="podium-acs">{st.acs != null ? `${st.acs} ACS` : 'sem ACS'}</span>
-                </>
-              ) : <span className="podium-acs">{role(s.agent)}</span>}
+              {topAcs >= 0 && st?.acs === topAcs && <span className="podium-mvp" title="Maior ACS neste mapa">MVP</span>}
             </span>
+            {st ? (
+              <span className="podium-stats">
+                <span className="podium-kda" title="Média de abates, mortes e assistências por mapa">{avg(st.k)} / {avg(st.d)} / {avg(st.a)}</span>
+                <span>{st.acs != null ? `${st.acs} ACS` : 'sem ACS'}</span>
+              </span>
+            ) : <span className="podium-stats">{role(s.agent)}</span>}
           </Link>
         );
       })}
