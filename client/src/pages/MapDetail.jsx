@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
 import { fmtDate, fmtDateTime, ROLES } from '../utils.js';
-import { AgentIcon, AgentsRow, CompLineup, Empty, Loading, Scene, SecHead, useFeedback, useFetch } from '../components/ui.jsx';
+import { AgentIcon, AgentsRow, CompPodium, Empty, Loading, Scene, SecHead, useFeedback, useFetch } from '../components/ui.jsx';
 import CompBuilder, { emptySlots } from '../components/CompBuilder.jsx';
 import MetaCompList from '../components/MetaCompList.jsx';
 
@@ -53,6 +53,7 @@ export default function MapDetail() {
   const meta = useFetch(`/api/maps/${id}/meta?scope=${scope}${refreshKey ? `&refresh=1&k=${refreshKey}` : ''}`);
   const custom = useFetch(`/api/maps/${id}/custom-comps`);
   const strategies = useFetch(`/api/maps/${id}/strategies`);
+  const tournaments = useFetch('/api/tournaments');
   const byRole = (agents) => [...agents].sort((a, b) => ROLES.indexOf(role(a)) - ROLES.indexOf(role(b)));
 
   const loadHistory = async () => {
@@ -195,7 +196,7 @@ export default function MapDetail() {
             {strategies.data?.length ? `Ver estratégias (${strategies.data.length})` : 'Estratégias'}
           </Link>
         </div>
-        {!allHistory ? <Loading /> : current ? <CompLineup slots={current.slots} />
+        {!allHistory ? <Loading /> : current ? <CompPodium slots={current.slots} mapId={id} tournaments={tournaments.data} />
           : <p className="map-hero-empty">Nenhuma comp confirmada para {map.name} ainda. Monte uma abaixo.</p>}
       </div>
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Shuffle } from 'lucide-react';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
-import { isHttp, matchResult, ROLES } from '../utils.js';
+import { aggregateStats, isHttp, matchResult, ROLES } from '../utils.js';
 
 // ---------- Ícone de agente ----------
 export function AgentIcon({ name, size = '' }) {
@@ -73,12 +73,12 @@ export function Scene({ src, tall = false }) {
 }
 
 // Arte do agente em pé. Sem arte (ou se ela falhar), cai no ícone.
-export function AgentPortrait({ name }) {
-  const { agent, role } = useData();
+export function AgentPortrait({ name, className = '' }) {
+  const { agent } = useData();
   const src = agent(name)?.portrait;
   const [broken, setBroken] = useState(null);
   return (
-    <span className={`portrait portrait-${role(name) || 'none'}`}>
+    <span className={className || 'portrait'}>
       {src && broken !== src
         ? <img src={src} alt="" loading="lazy" onError={() => setBroken(src)} />
         : <AgentIcon name={name} size="xl" />}
@@ -86,18 +86,47 @@ export function AgentPortrait({ name }) {
   );
 }
 
-// Comp do time: os cinco jogadores com o agente de cada um.
-export function CompLineup({ slots }) {
-  const { playerName } = useData();
+// Comp do time em pé, como na tela de fim de partida: o destaque no meio e uma placa na frente de cada um.
+// Os números são as médias dos campeonatos naquele mapa; sem partidas no mapa, a placa mostra só a função.
+export function CompPodium({ slots, mapId, tournaments }) {
+  const { playerName, role } = useData();
+  const matches = (tournaments || []).flatMap((t) => t.matches);
+  const onMap = aggregateStats(matches.filter((m) => m.map === mapId));
+  const overall = aggregateStats(matches);
+  const acsIn = (list, s) => list.find((x) => x.player === s.player)?.acs ?? -1;
+  const best = (list) => {
+    const top = [...slots].sort((a, b) => acsIn(list, b) - acsIn(list, a))[0];
+    return top && acsIn(list, top) >= 0 ? top : null;
+  };
+
+  // No meio: maior ACS no mapa; sem dados, maior ACS geral; sem nada, o duelista.
+  const mvp = best(onMap);
+  const center = mvp || best(overall) || slots.find((s) => role(s.agent) === 'Duelista') || slots[0];
+  const rest = slots.filter((s) => s !== center);
+  const order = [...rest.slice(0, 2), center, ...rest.slice(2)];
+
   return (
-    <div className="comp-lineup">
-      {slots.map((s) => (
-        <Link key={s.agent} to={`/jogadores/${s.player}`} className="comp-person">
-          <AgentPortrait name={s.agent} />
-          <b>{playerName(s.player)}</b>
-          <span className="muted">{s.agent}</span>
-        </Link>
-      ))}
+    <div className="podium">
+      {order.map((s) => {
+        const st = onMap.find((x) => x.player === s.player);
+        const avg = (n) => Math.round(n / st.maps);
+        return (
+          <Link key={s.agent} to={`/jogadores/${s.player}`} className={`podium-person ${s === center ? 'center' : ''}`}>
+            <AgentPortrait name={s.agent} className="podium-art" />
+            <span className="podium-plate">
+              {s === mvp && <span className="podium-mvp">MVP</span>}
+              <span className="podium-agent">{s.agent}</span>
+              <b>{playerName(s.player)}</b>
+              {st ? (
+                <>
+                  <span className="podium-kda" title="Média de abates, mortes e assistências por mapa">{avg(st.k)} / {avg(st.d)} / {avg(st.a)}</span>
+                  <span className="podium-acs">{st.acs != null ? `${st.acs} ACS` : 'sem ACS'}</span>
+                </>
+              ) : <span className="podium-acs">{role(s.agent)}</span>}
+            </span>
+          </Link>
+        );
+      })}
     </div>
   );
 }

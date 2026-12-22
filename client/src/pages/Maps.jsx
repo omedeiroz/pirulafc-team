@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../data.jsx';
-import { CompLineup, Loading, Scene, useFetch } from '../components/ui.jsx';
+import { CompPodium, Loading, Scene, useFetch } from '../components/ui.jsx';
 import { latestByMap, readLastMap, record } from '../utils.js';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -56,7 +56,7 @@ export default function Maps() {
       <section className="lobby-comp" aria-live="polite">
         {loading ? <Loading /> : comp ? (
           <>
-            <CompLineup slots={comp.slots} />
+            <CompPodium slots={comp.slots} mapId={selected.id} tournaments={tournaments.data} />
             <div className="lobby-foot">
               <div>
                 <b>{comp.name || 'Comp padrão'}</b>
