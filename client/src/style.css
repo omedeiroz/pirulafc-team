@@ -1,5 +1,5 @@
 /* Pirula FC: tokens em colors_and_type.css. Aqui ficam os componentes. */
-:root { --ease: cubic-bezier(.22, 1, .36, 1); --radius: 10px; --side: max(20px, calc((100% - 1160px) / 2)); }
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --radius: 10px; --side: max(clamp(20px, 4vw, 56px), calc((100% - 1160px) / 2)); }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
@@ -449,6 +449,27 @@ td.small { white-space: normal; min-width: 240px; }
   .comp-num { text-align: left; }
   .comp-num::after { content: " " attr(data-label); color: var(--ink-2); font-size: 15px; }
   .comp-action { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* ---------- Tela em pé (monitor vertical, tablet): mapas em cima, time na largura toda embaixo ---------- */
+@media (min-width: 721px) and (max-aspect-ratio: 1/1) {
+  .lobby { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  .lobby-list, .lobby-comp { flex: none; width: 100%; max-width: none; align-self: stretch; }
+  .lobby-title, .lobby-off, .lobby-map small { font-size: max(16px, 1.05vh); }
+  .lobby-map, .lobby-map:hover:not(:disabled) { min-height: max(44px, 3.1vh); font-size: max(23px, 1.85vh); }
+  .lobby-map.active, .lobby-map.active:hover:not(:disabled) { min-height: 0; padding: .06em 0; font-size: min(15vw, 8vh); }
+  .lobby-off { max-width: none; }
+  .podium-person { --h: min(80cqw, 45vh); }
+  .podium-agent, .podium-acs { font-size: 17px; }
+  .podium-kda { font-size: 18px; }
+  .podium-plate b { font-size: 25px; }
+  .map-hero { flex-direction: column; flex-wrap: nowrap; align-items: stretch; min-height: 72vh; }
+  .map-hero-id, .map-hero .podium { flex: none; max-width: none; }
+  .map-hero .display-name { font-size: min(15vw, 9vh); }
+  .scene:has(+ .map-hero) { height: max(820px, 84vh); }
+  .strat-browser { grid-template-columns: minmax(0, 1fr); }
+  .strat-view { order: 0; }
+  .strat-view .board-wrap, .strat-view-foot { max-width: min(100%, 58vh); }
 }
 
 /* ---------- Celular ---------- */
