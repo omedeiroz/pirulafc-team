@@ -165,18 +165,21 @@ section { scroll-margin-top: 16px; }
 }
 .portrait > .agent-icon, .portrait > .avatar { position: relative; margin-bottom: 20px; }
 /* Comp como na tela de fim de partida. --h é a altura da arte do meio: cresce com a coluna, mas cabe na janela.
-   Os mais baixos ficam na frente: capa e arma do vizinho nunca cobrem o rosto de ninguém. */
-.podium { container-type: inline-size; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: end; }
+   Cada agente é recortado na própria coluna (.podium-art): nenhuma arte, por maior que seja, passa por cima de outra. */
+.podium { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.3fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 6px; align-items: end; }
 .podium-person { --h: min(76cqw, 64vh); --k: .8; position: relative; height: var(--h); display: flex; align-items: flex-end; padding-bottom: calc(var(--h) * .09); text-decoration: none; }
 .podium-person:nth-child(2), .podium-person:nth-child(4) { --k: .9; }
 .podium-person.center { --k: 1; }
-.podium-art { position: absolute; inset: 0; display: grid; place-items: center; }
-.podium-art > img { position: absolute; z-index: 3; bottom: 0; left: 50%; height: calc(var(--h) * var(--k)); width: auto; max-width: none; transform: translateX(-50%); pointer-events: none; filter: brightness(.8); transition: filter 160ms var(--ease); }
-.podium-person:nth-child(2) img, .podium-person:nth-child(4) img { z-index: 2; filter: brightness(.9); }
-.podium-person.center img { z-index: 1; filter: none; }
+.podium-art {
+  position: absolute; inset: 0; overflow: hidden; display: grid; place-items: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.podium-art > img { position: absolute; bottom: 0; left: 50%; height: calc(var(--h) * var(--k)); width: auto; max-width: none; transform: translateX(-50%); pointer-events: none; filter: brightness(.8); transition: filter 160ms var(--ease); }
+.podium-person:nth-child(2) img, .podium-person:nth-child(4) img { filter: brightness(.9); }
+.podium-person.center img { filter: none; }
 .podium-person:hover img { filter: brightness(1.08); }
 .podium-plate {
-  position: relative; z-index: 4; width: 100%; min-width: 0; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; text-align: center;
+  position: relative; z-index: 1; width: 100%; min-width: 0; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; text-align: center;
   background: rgba(27,30,32,.88); border-top: 1px solid #6C7377; line-height: 1.35; transition: background-color 160ms var(--ease);
 }
 .podium-person:hover .podium-plate { background: rgba(42,46,50,.95); }
