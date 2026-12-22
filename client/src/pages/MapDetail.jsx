@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
 import { fmtDate, fmtDateTime, ROLES } from '../utils.js';
-import { AgentIcon, AgentsRow, Avatar, Empty, Loading, RoleDot, SecHead, useFeedback, useFetch } from '../components/ui.jsx';
+import { AgentIcon, AgentsRow, CompLineup, Empty, Loading, Scene, SecHead, useFeedback, useFetch } from '../components/ui.jsx';
 import CompBuilder, { emptySlots } from '../components/CompBuilder.jsx';
 import MetaCompList from '../components/MetaCompList.jsx';
 
@@ -58,7 +58,6 @@ export default function MapDetail() {
   const loadHistory = async () => {
     const list = await api.get('/api/team-comps');
     setAllHistory(list);
-    window.dispatchEvent(new Event('team-comps-changed'));
     return list;
   };
 
@@ -186,59 +185,39 @@ export default function MapDetail() {
 
   return (
     <>
-      <Link className="back" to="/mapas">← Todos os mapas</Link>
-      <div className="map-hero">
-        {map.splash && <div className="map-hero-img" style={{ backgroundImage: `url('${map.splash}')` }} />}
-        <div className="map-hero-body">
-          <div className="map-hero-id">
-            <span className={`badge ${map.inRotation ? 'on' : ''}`}>{map.inRotation ? 'Na rotação' : 'Fora da rotação'}</span>
-            <h1>{map.name}</h1>
-          </div>
-          <Link className="btn btn-primary" to={`/mapas/${id}/estrategias`}>
-            Estratégias{strategies.data ? ` (${strategies.data.length})` : ''} →
+      <Scene src={map.splash} />
+      <div className="map-hero" ref={currentRef}>
+        <div className="map-hero-id">
+          <Link className="back" to="/mapas">Todos os mapas</Link>
+          <h1 className="display-name">{map.name}</h1>
+          {!map.inRotation && <p>Fora da rotação</p>}
+          <Link className="btn" to={`/mapas/${id}/estrategias`}>
+            {strategies.data?.length ? `Ver estratégias (${strategies.data.length})` : 'Estratégias'}
           </Link>
         </div>
+        {!allHistory ? <Loading /> : current ? <CompLineup slots={current.slots} />
+          : <p className="map-hero-empty">Nenhuma comp confirmada para {map.name} ainda. Monte uma abaixo.</p>}
       </div>
 
       {/* ---------- Comp atual ---------- */}
-      <section className="section" ref={currentRef}>
-        {!allHistory ? <Loading /> : !current ? (
-          <>
-            <SecHead eyebrow="Comp do time" />
-            <Empty>Nenhuma comp confirmada para {map.name} ainda. Monte uma abaixo.</Empty>
-          </>
-        ) : (
-          <>
-            <SecHead eyebrow="Comp do time" title={current.name || 'Comp padrão'}>
-              <div className="small muted">
-                Confirmada por <b>{playerName(current.confirmedBy)}</b> · <span className="mono">{fmtDateTime(current.confirmedAt)}</span>
-                {current.source && ` · base: ${current.source}`}
-                {bench.length > 0 && ` · banco: ${bench.join(', ')}`}
-              </div>
-            </SecHead>
-            <div className="team-comp">
-              {current.slots.map((s) => (
-                <div className="slot-card" key={s.agent}>
-                  <AgentIcon name={s.agent} size="lg" />
-                  <div>
-                    <div className="agent-name">{s.agent}</div>
-                    <div className="slot-role"><RoleDot role={role(s.agent)} />{role(s.agent)}</div>
-                  </div>
-                  <div className="slot-player"><Avatar username={s.player} size={22} /><span>{playerName(s.player)}</span></div>
-                </div>
-              ))}
+      {current && (
+        <section className="comp-about">
+          <div>
+            <h2>{current.name || 'Comp padrão'}</h2>
+            <div className="muted">
+              Confirmada por {playerName(current.confirmedBy)} em {fmtDateTime(current.confirmedAt)}
+              {current.source && `. Base: ${current.source}`}
+              {bench.length > 0 && `. Banco: ${bench.join(', ')}`}
             </div>
-            {current.notes && <div className="card small" style={{ whiteSpace: 'pre-wrap' }}>{current.notes}</div>}
-          </>
-        )}
-      </section>
+          </div>
+          {current.notes && <p className="pre">{current.notes}</p>}
+        </section>
+      )}
 
       {/* ---------- 1. Escolher base: meta pro ou comp pronta ---------- */}
       <section className="section">
-        <div className="sec-title">
-          <span className="eyebrow">{current ? 'Trocar a comp' : 'Escolher comp'}</span>
-          <div className="muted small">Clique em <b>Usar</b> para carregar no montador. Os players são sugeridos pelo histórico do time.</div>
-        </div>
+        <SecHead title={current ? 'Trocar a comp' : 'Escolher comp'}
+          sub="Clique em Usar para carregar no montador. Os players são sugeridos pelo histórico do time." />
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected={tab === 'meta'} className={tab === 'meta' ? 'active' : ''} onClick={() => setTab('meta')}>
             Meta pro (VCT)
@@ -332,26 +311,18 @@ export default function MapDetail() {
 
       {/* ---------- 2. Montador ---------- */}
       <section className="section" ref={builderRef}>
-        <div className="sec-title">
-          <span className="eyebrow">Montador</span>
-          <h2>{isAdmin ? 'Montar e confirmar' : 'Montar sugestão'}</h2>
-          <div className="muted small">
-            Selecione um slot, clique no agente e escolha quem joga.{' '}
-            {isAdmin
-              ? 'Ao confirmar, vira a comp padrão do time neste mapa.'
-              : `Só ${adminNames} define a comp padrão. Envie a sua como sugestão.`}
-          </div>
-        </div>
-        <div className="card">
-          <CompBuilder draft={draft} setDraft={setDraft} busy={busy} isAdmin={isAdmin}
-            onConfirm={confirmComp} onSavePreset={savePreset}
-            editingName={canEditLoaded ? editingSuggestion.name : null} onUpdateSuggestion={updateSuggestion} />
-        </div>
+        <SecHead title={isAdmin ? 'Montar comp' : 'Montar sugestão'}
+          sub={`Selecione um slot, clique no agente e escolha quem joga. ${isAdmin
+            ? 'Ao confirmar, vira a comp padrão do time neste mapa.'
+            : `Só ${adminNames} define a comp padrão. Envie a sua como sugestão.`}`} />
+        <CompBuilder draft={draft} setDraft={setDraft} busy={busy} isAdmin={isAdmin}
+          onConfirm={confirmComp} onSavePreset={savePreset}
+          editingName={canEditLoaded ? editingSuggestion.name : null} onUpdateSuggestion={updateSuggestion} />
       </section>
 
       {/* ---------- Histórico ---------- */}
       <section className="section">
-        <span className="eyebrow">Histórico de comps confirmadas</span>
+        <SecHead title="Comps anteriores" />
         {!history.length ? <Empty>Sem histórico ainda.</Empty> : (
           <div className="table-wrap">
             <table>

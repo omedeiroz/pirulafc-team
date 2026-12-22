@@ -298,7 +298,7 @@ export default function StrategyEditor() {
 
   return (
     <>
-      <Link className="back" to={`/mapas/${mapId}/estrategias`}>← Estratégias de {map.name}</Link>
+      <Link className="back" to={`/mapas/${mapId}/estrategias`}>Estratégias de {map.name}</Link>
 
       {/* ---------- Cabeçalho ---------- */}
       <div className="page-head">

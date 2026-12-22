@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Shuffle } from 'lucide-react';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
@@ -62,15 +63,50 @@ export function ResultBadge({ match }) {
   return <span className={`badge ${cls}`}>{r === 'W' ? 'Vitória' : r === 'L' ? 'Derrota' : 'Empate'}</span>;
 }
 
-// Marca: monograma "P" com a bolinha de acento.
-export const BrandMark = ({ large = false }) => <span className={`brand-mark ${large ? 'lg' : ''}`} aria-hidden="true">P</span>;
+// Imagem do mapa atrás do topo da página, apagada para o texto ficar legível.
+export function Scene({ src, tall = false }) {
+  return (
+    <div className={`scene ${tall ? 'tall' : ''}`} aria-hidden="true">
+      {src && <div key={src} className="scene-img" style={{ backgroundImage: `url('${src}')` }} />}
+    </div>
+  );
+}
 
-// Cabeçalho padrão de página: eyebrow, título e descrição à esquerda, ação à direita.
-export function PageHead({ eyebrow, title, children, action }) {
+// Arte do agente em pé. Sem arte (ou se ela falhar), cai no ícone.
+export function AgentPortrait({ name }) {
+  const { agent, role } = useData();
+  const src = agent(name)?.portrait;
+  const [broken, setBroken] = useState(null);
+  return (
+    <span className={`portrait portrait-${role(name) || 'none'}`}>
+      {src && broken !== src
+        ? <img src={src} alt="" loading="lazy" onError={() => setBroken(src)} />
+        : <AgentIcon name={name} size="xl" />}
+    </span>
+  );
+}
+
+// Comp do time: os cinco jogadores com o agente de cada um.
+export function CompLineup({ slots }) {
+  const { playerName } = useData();
+  return (
+    <div className="comp-lineup">
+      {slots.map((s) => (
+        <Link key={s.agent} to={`/jogadores/${s.player}`} className="comp-person">
+          <AgentPortrait name={s.agent} />
+          <b>{playerName(s.player)}</b>
+          <span className="muted">{s.agent}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+// Cabeçalho padrão de página: título e descrição à esquerda, ação à direita.
+export function PageHead({ title, children, action }) {
   return (
     <div className="page-head">
       <div className="page-title">
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1>{title}</h1>
         {children && <div className="muted">{children}</div>}
       </div>
@@ -79,21 +115,21 @@ export function PageHead({ eyebrow, title, children, action }) {
   );
 }
 
-// Cabeçalho de seção: eyebrow + título opcional, com algo à direita.
-export function SecHead({ eyebrow, title, children }) {
+// Cabeçalho de seção: título e descrição opcional, com algo à direita.
+export function SecHead({ title, sub, children }) {
   return (
     <div className="sec-head">
       <div className="sec-title">
-        <span className="eyebrow">{eyebrow}</span>
-        {title && <h2>{title}</h2>}
+        <h2>{title}</h2>
+        {sub && <div className="muted">{sub}</div>}
       </div>
       {children}
     </div>
   );
 }
 
-// "2026-10-12" vira "12 OUT".
-const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+// "2026-10-12" vira "12 out".
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 export function shortDate(iso) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : `${String(d.getDate()).padStart(2, '0')} ${MESES[d.getMonth()]}`;

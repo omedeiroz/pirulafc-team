@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useData } from '../data.jsx';
-import { AgentIcon, Avatar, Empty, Loading, PageHead, SecHead, useFetch } from '../components/ui.jsx';
+import { AgentIcon, AgentPortrait, Avatar, Empty, Loading, PageHead, SecHead, useFetch } from '../components/ui.jsx';
 import StatsTable from '../components/StatsTable.jsx';
 import { RankBadge } from '../components/Rank.jsx';
 import { aggregateStats, latestByMap, record } from '../utils.js';
 
 export default function Players() {
-  const { players, staff = [], admins = [], maps, mapName, playerName } = useData();
+  const { players, staff = [], maps, mapName, playerName } = useData();
   const tournaments = useFetch('/api/tournaments');
   const teamComps = useFetch('/api/team-comps');
 
@@ -20,76 +20,79 @@ export default function Players() {
   for (const m of matches) if (m.map) (byMap[m.map] ||= []).push(m);
 
   const stats = aggregateStats(matches);
-  const kdOf = (u) => stats.find((x) => x.player === u)?.kd;
-  const person = (p, pill) => {
-    const kd = kdOf(p.username);
+  const statsOf = (u) => stats.find((x) => x.player === u);
+  // Agentes do jogador: os mais jogados nos campeonatos; sem partidas, os das comps atuais; por fim, os favoritos.
+  const agentsOf = (p) => {
+    const played = statsOf(p.username)?.topAgents || [];
+    if (played.length) return played.slice(0, 4);
+    const inComps = rotation.map((m) => current[m.id]?.slots.find((s) => s.player === p.username)?.agent).filter(Boolean);
+    return [...new Set(inComps.length ? inComps : p.favoriteAgents)].slice(0, 4);
+  };
+
+  const person = (p) => {
+    const kd = statsOf(p.username)?.kd;
+    const agents = agentsOf(p);
     return (
-      <Link key={p.username} to={`/jogadores/${p.username}`} className="lineup-card">
-        <div className="lineup-top">
-          <Avatar username={p.username} size={40} />
-          {pill || (admins.includes(p.username) && <span className="eyebrow">Admin</span>)}
-        </div>
-        <div>
-          <div className="lineup-name">{p.name}</div>
-          <div className="lineup-roles">{p.roles.join(', ')}</div>
-        </div>
-        <div className="lineup-foot">
-          <b>{kd != null ? kd.toFixed(2) : '—'}</b>
-          {!pill && <RankBadge username={p.username} compact />}
-        </div>
+      <Link key={p.username} to={`/jogadores/${p.username}`} className="lineup-person">
+        {agents.length ? <AgentPortrait name={agents[0]} /> : <span className="portrait"><Avatar username={p.username} size={112} /></span>}
+        <span className="lineup-line"><b>{p.name}</b><b>{kd != null ? kd.toFixed(2) : '—'}</b></span>
+        <span className="lineup-line muted"><span>{p.roles.join(', ') || 'Sem função'}</span><span>K/D</span></span>
+        {p.riotId && <RankBadge username={p.username} compact />}
+        {agents.length > 0 && <span className="agents-row">{agents.map((a) => <AgentIcon key={a} name={a} />)}</span>}
       </Link>
     );
   };
 
   return (
     <>
-      <PageHead eyebrow={`Line-up · ${players.length} players`} title="Jogadores">
-        Quem joga o quê em cada mapa e as estatísticas somando todos os campeonatos.
+      <PageHead title="Jogadores">
+        Números somados de {matches.length} {matches.length === 1 ? 'mapa' : 'mapas'} em {tournaments.data.length} {tournaments.data.length === 1 ? 'campeonato' : 'campeonatos'}.
       </PageHead>
 
-      <div className="lineup">
-        {players.map((p) => person(p))}
-        {staff.map((s) => person(s, <span className="badge red">{s.role === 'coach' ? 'Coach' : s.role}</span>))}
-      </div>
+      <div className="lineup">{players.map(person)}</div>
+      {staff.length > 0 && (
+        <div className="staff-row">
+          {staff.map((s) => (
+            <Link key={s.username} to={`/jogadores/${s.username}`}>
+              <Avatar username={s.username} size={40} /><span><b>{s.name}</b><br /><span className="muted">{s.role === 'coach' ? 'Coach' : s.role}</span></span>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <section className="section">
-        <span className="eyebrow">Agentes por mapa · comps atuais</span>
+        <SecHead title="Quem joga de quê" sub="Comps atuais de cada mapa" />
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th style={{ width: 140 }}>Player</th>{rotation.map((m) => <th key={m.id}><Link to={`/mapas/${m.id}`}>{m.name}</Link></th>)}</tr>
+              <tr><th>Mapa</th>{players.map((p) => <th key={p.username}>{p.name}</th>)}</tr>
             </thead>
             <tbody>
-              {players.map((p) => (
-                <tr key={p.username}>
-                  <td>
-                    <Link to={`/jogadores/${p.username}`} className="row" style={{ flexWrap: 'nowrap', color: 'inherit', fontWeight: 500 }}>
-                      <Avatar username={p.username} size={24} />{p.name}
-                    </Link>
-                  </td>
-                  {rotation.map((m) => {
-                    const comp = current[m.id];
-                    const slot = comp?.slots.find((s) => s.player === p.username);
-                    if (!comp) return <td key={m.id} className="cell-off">—</td>;
-                    if (!slot) return <td key={m.id} className="cell-off">banco</td>;
-                    return <td key={m.id}><div className="cell-agent"><AgentIcon name={slot.agent} size="sm" />{slot.agent}</div></td>;
-                  })}
-                </tr>
-              ))}
+              {rotation.map((m) => {
+                const comp = current[m.id];
+                return (
+                  <tr key={m.id}>
+                    <td><Link className="strong-link" to={`/mapas/${m.id}`}>{m.name}</Link></td>
+                    {players.map((p) => {
+                      const slot = comp?.slots.find((s) => s.player === p.username);
+                      if (!slot) return <td key={p.username} className="cell-off">{comp ? 'banco' : 'sem comp'}</td>;
+                      return <td key={p.username}><div className="cell-agent"><AgentIcon name={slot.agent} />{slot.agent}</div></td>;
+                    })}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       </section>
 
       <section className="section">
-        <SecHead eyebrow="Estatísticas gerais">
-          <span className="small muted">{matches.length} mapas em {tournaments.data.length} campeonatos</span>
-        </SecHead>
+        <SecHead title="Números gerais" />
         <StatsTable rows={stats} />
       </section>
 
       <section className="section">
-        <span className="eyebrow">Desempenho por mapa</span>
+        <SecHead title="Desempenho por mapa" />
         {!Object.keys(byMap).length ? <Empty>Registre partidas nos campeonatos para ver os dados por mapa.</Empty> : (
           <div className="table-wrap">
             <table>

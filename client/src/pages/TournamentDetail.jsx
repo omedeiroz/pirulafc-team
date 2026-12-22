@@ -10,7 +10,7 @@ import { aggregateStats, fmtDate, fmtRange, matchResult, record } from '../utils
 export default function TournamentDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { playerName, mapName } = useData();
+  const { playerName, mapName, map: getMap } = useData();
   const { notify, confirm } = useFeedback();
   const t = useFetch(`/api/tournaments/${id}`);
   const teamComps = useFetch('/api/team-comps');
@@ -48,8 +48,8 @@ export default function TournamentDetail() {
 
   return (
     <>
-      <Link className="back" to="/campeonatos">← Campeonatos</Link>
-      <PageHead eyebrow={`Campeonato${tour.startDate ? ` · ${tour.startDate.slice(0, 4)}` : ''}`} title={tour.name}
+      <Link className="back" to="/campeonatos">Campeonatos</Link>
+      <PageHead title={tour.name}
         action={(
           <div className="row">
             <button onClick={() => setEditing(true)}>Editar</button>
@@ -57,13 +57,11 @@ export default function TournamentDetail() {
           </div>
         )}>
         <div className="row">
-          {tour.startDate && <span className="mono">{fmtRange(tour.startDate, tour.endDate)}</span>}
-          {tour.organizer && <span>· {tour.organizer}</span>}
-          {tour.prize && <span>· Prêmio: {tour.prize}</span>}
-          {tour.link && <span>· <ExtLink href={tour.link}>Página do campeonato ↗</ExtLink></span>}
+          <span>{[tour.organizer, fmtRange(tour.startDate, tour.endDate), tour.prize && `Prêmio: ${tour.prize}`].filter(Boolean).join(', ')}</span>
+          <ExtLink href={tour.link}>Página do campeonato</ExtLink>
         </div>
       </PageHead>
-      {tour.notes && <div className="card small" style={{ whiteSpace: 'pre-wrap' }}>{tour.notes}</div>}
+      {tour.notes && <p className="pre">{tour.notes}</p>}
 
       <div className="kpis">
         <div className="kpi"><b className="txt">{tour.placement || '—'}</b><span>Colocação</span></div>
@@ -73,31 +71,32 @@ export default function TournamentDetail() {
       </div>
 
       {Object.keys(byMap).length > 0 && (
-        <div className="row">
-          {Object.entries(byMap).map(([m, r]) => <span key={m} className="badge">{mapName(m)}: {r.w}-{r.l}</span>)}
-        </div>
+        <p className="muted">
+          Por mapa: {Object.entries(byMap).map(([m, r]) => `${mapName(m)} ${r.w}-${r.l}`).join(', ')}
+        </p>
       )}
 
       <section className="section">
-        <SecHead eyebrow="Partidas">
+        <SecHead title="Partidas">
           <button className="btn-primary" onClick={() => setMatchModal('new')}>Adicionar partida</button>
         </SecHead>
         {!matches.length ? <Empty>Nenhuma partida registrada.</Empty> : <div className="match-list">{matches.map((m) => (
           <div className="match-card" key={m.id}>
             <div className="match-head">
-              <ResultBadge match={m} />
+              <span className="match-thumb" style={getMap(m.map)?.splash ? { backgroundImage: `url('${getMap(m.map).splash}')` } : undefined} />
               <span className="score">{m.scoreUs ?? '–'} : {m.scoreThem ?? '–'}</span>
               <div>
-                <div><b>vs {m.opponent}</b> · {mapName(m.map)}</div>
-                <div className="mono muted">{[fmtDate(m.date), m.stage].filter(Boolean).join(' · ')}</div>
+                <div><b>{mapName(m.map)} contra {m.opponent}</b></div>
+                <div className="muted">{[m.stage, fmtDate(m.date)].filter(Boolean).join(', ')}</div>
               </div>
               <span className="spacer" />
-              <ExtLink href={m.vod}>VOD ↗</ExtLink>
+              <ResultBadge match={m} />
+              <ExtLink href={m.vod}>VOD</ExtLink>
               <button className="btn-sm" onClick={() => setMatchModal(m)}>Editar</button>
               <button className="btn-sm btn-danger" onClick={() => removeMatch(m)}>Excluir</button>
             </div>
             {m.stats.length > 0 && (
-              <div style={{ overflowX: 'auto' }}>
+              <div className="match-table">
                 <table>
                   <thead>
                     <tr><th>Player</th><th>Agente</th><th className="num">K</th><th className="num">D</th><th className="num">A</th><th className="num">K/D</th><th className="num">ACS</th></tr>
@@ -118,13 +117,13 @@ export default function TournamentDetail() {
                 </table>
               </div>
             )}
-            {m.notes && <div className="small muted" style={{ padding: '10px 16px', whiteSpace: 'pre-wrap' }}>{m.notes}</div>}
+            {m.notes && <div className="muted pre match-notes">{m.notes}</div>}
           </div>
         ))}</div>}
       </section>
 
       <section className="section">
-        <span className="eyebrow">Estatísticas no campeonato</span>
+        <SecHead title="Somando o campeonato" />
         <StatsTable rows={aggregateStats(matches)} />
       </section>
 

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { LogOut, Map as MapIcon, Route as RouteIcon, Trophy, Users } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { api } from './api.js';
 import { DataProvider, useData } from './data.jsx';
-import { latestByMap } from './utils.js';
-import { Avatar, BrandMark, Loading, useFetch } from './components/ui.jsx';
+import { readLastMap, saveLastMap } from './utils.js';
+import { Avatar, Loading } from './components/ui.jsx';
 import Login from './pages/Login.jsx';
 import Maps from './pages/Maps.jsx';
 import MapDetail from './pages/MapDetail.jsx';
@@ -82,29 +82,10 @@ export default function App() {
   );
 }
 
-const ICON = { size: 16, strokeWidth: 1.8 };
-const LAST_MAP_KEY = 'pirula:ultimo-mapa';
-const readLastMap = () => {
-  try { return localStorage.getItem(LAST_MAP_KEY); } catch { return null; }
-};
-const saveLastMap = (id) => {
-  try { localStorage.setItem(LAST_MAP_KEY, id); } catch { /* sem storage: vale só a rotação */ }
-};
-
-function Sidebar({ me, onLogout }) {
+function Topbar({ me, onLogout }) {
   const { pathname } = useLocation();
   const { maps } = useData();
-  const teamComps = useFetch('/api/team-comps', [pathname]);
-  const current = latestByMap(teamComps.data || []);
   const rotation = maps.filter((m) => m.inRotation).sort((a, b) => a.name.localeCompare(b.name));
-
-  // Mantém os pontinhos da rotação certos quando a comp muda na própria página do mapa.
-  useEffect(() => {
-    const reload = () => teamComps.reload();
-    window.addEventListener('team-comps-changed', reload);
-    return () => window.removeEventListener('team-comps-changed', reload);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const mapId = pathname.match(/^\/mapas\/([^/]+)/)?.[1];
   useEffect(() => {
@@ -112,59 +93,43 @@ function Sidebar({ me, onLogout }) {
   }, [mapId]);
   const lastMap = mapId || readLastMap() || rotation[0]?.id;
   const inStrategies = /^\/mapas\/[^/]+\/estrategias/.test(pathname);
-  const item = (active) => `nav-item ${active ? 'active' : ''}`;
-  const roleLabel = me.admin ? 'ADMIN' : me.role === 'coach' ? 'COACH' : '';
+  const item = (to, active, label) => (
+    <Link className={`nav-item ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined} to={to}>{label}</Link>
+  );
 
   return (
-    <aside className="sidebar">
-      <Link className="brand" to="/mapas">
-        <BrandMark />
-        <span className="brand-text"><span className="brand-name">Pirula FC</span><span className="brand-sub">COMPS</span></span>
-      </Link>
-      <nav className="nav-group" aria-label="Time">
-        <span className="eyebrow">Time</span>
-        <Link className={item(pathname.startsWith('/mapas') && !inStrategies)} to="/mapas"><MapIcon {...ICON} />Mapas e comps</Link>
-        <Link className={item(inStrategies)} to={lastMap ? `/mapas/${lastMap}/estrategias` : '/mapas'}><RouteIcon {...ICON} />Estratégias</Link>
-        <Link className={item(pathname.startsWith('/campeonatos'))} to="/campeonatos"><Trophy {...ICON} />Campeonatos</Link>
-        <Link className={item(pathname.startsWith('/jogadores'))} to="/jogadores"><Users {...ICON} />Jogadores</Link>
+    <header className="topbar">
+      <Link className="brand" to="/mapas">Pirula FC</Link>
+      <nav className="nav" aria-label="Principal">
+        {item('/mapas', pathname.startsWith('/mapas') && !inStrategies, 'Mapas')}
+        {item(lastMap ? `/mapas/${lastMap}/estrategias` : '/mapas', inStrategies, 'Estratégias')}
+        {item('/campeonatos', pathname.startsWith('/campeonatos'), 'Campeonatos')}
+        {item('/jogadores', pathname.startsWith('/jogadores'), 'Jogadores')}
       </nav>
-      <nav className="nav-group nav-rotation" aria-label="Rotação">
-        <span className="eyebrow">Rotação</span>
-        {rotation.map((m) => (
-          <Link key={m.id} className={`nav-item nav-map ${mapId === m.id ? 'active' : ''}`} to={`/mapas/${m.id}`}>
-            {m.name}<span className={`dot ${current[m.id] ? 'ok' : 'todo'}`} />
-          </Link>
-        ))}
-      </nav>
-      <div className="side-foot">
-        <Link to="/perfil" className="side-user" title="Meu perfil">
-          <Avatar username={me.username} size={30} />
-          <span className="side-name">{me.name}{roleLabel && <span className="side-role">{roleLabel}</span>}</span>
-        </Link>
-        <button className="icon-btn" title="Sair" aria-label="Sair" onClick={onLogout}><LogOut {...ICON} /></button>
+      <div className="top-user">
+        <Link to="/perfil" title="Meu perfil"><Avatar username={me.username} size={32} /><span>{me.name}</span></Link>
+        <button className="icon-btn" title="Sair" aria-label="Sair" onClick={onLogout}><LogOut size={18} strokeWidth={1.8} /></button>
       </div>
-    </aside>
+    </header>
   );
 }
 
 function Shell({ me, onLogout, children }) {
   const { pathname } = useLocation();
   const mainRef = useRef(null);
-  // A rolagem fica no <main>, não na janela.
+  // A rolagem fica no .main, não na janela.
   useEffect(() => {
     mainRef.current?.scrollTo(0, 0);
   }, [pathname]);
   return (
-    <div className="shell">
-      <Sidebar me={me} onLogout={onLogout} />
-      <main className="main" ref={mainRef}>
-        {me.mustChangePassword && pathname !== '/perfil' && (
-          <div className="warn-bar">
-            Você ainda está usando a senha padrão. <Link to="/perfil#senha">Trocar agora</Link>
-          </div>
-        )}
-        <div className="page">{children}</div>
-      </main>
+    <div className="main" ref={mainRef}>
+      {me.mustChangePassword && pathname !== '/perfil' && (
+        <div className="warn-bar">
+          Você ainda está usando a senha padrão. <Link to="/perfil#senha">Trocar agora</Link>
+        </div>
+      )}
+      <Topbar me={me} onLogout={onLogout} />
+      <main className="page">{children}</main>
     </div>
   );
 }

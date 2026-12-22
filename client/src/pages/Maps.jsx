@@ -1,77 +1,79 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../data.jsx';
-import { AgentIcon, Loading, PageHead, shortDate, useFetch } from '../components/ui.jsx';
-import { latestByMap, record } from '../utils.js';
+import { CompLineup, Loading, Scene, useFetch } from '../components/ui.jsx';
+import { latestByMap, readLastMap, record } from '../utils.js';
 
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// Um mapa por vez ocupa a tela; a lista troca o cenário e a comp.
 export default function Maps() {
   const { maps } = useData();
   const { data: teamComps, loading } = useFetch('/api/team-comps');
   const tournaments = useFetch('/api/tournaments');
+  const [picked, setPicked] = useState(readLastMap);
   const current = latestByMap(teamComps || []);
 
   const byName = (a, b) => a.name.localeCompare(b.name);
   const on = maps.filter((m) => m.inRotation).sort(byName);
   const off = maps.filter((m) => !m.inRotation).sort(byName);
-  const defined = on.filter((m) => current[m.id]).length;
+  // Último mapa aberto; sem ele, o primeiro da rotação que já tem comp.
+  const selected = on.find((m) => m.id === picked) || on.find((m) => current[m.id]) || on[0];
 
-  // Partidas do time em cada mapa, para o WR e o total de jogos do card.
+  // Partidas do time em cada mapa, para o win rate.
   const matchesOf = {};
   for (const t of tournaments.data || []) for (const m of t.matches) if (m.map) (matchesOf[m.map] ||= []).push(m);
 
-  const card = (m) => {
-    const comp = current[m.id];
-    const games = matchesOf[m.id] || [];
-    const { wr } = record(games);
-    return (
-      <Link key={m.id} to={`/mapas/${m.id}`} className="map-card">
-        <div className="map-top">
-          {m.splash && <div className="map-top-img" style={{ backgroundImage: `url('${m.splash}')` }} />}
-          <h3>{m.name}</h3>
-          {!loading && !comp && <span className="map-tag">NOVO</span>}
-          {comp && wr != null && <span className="map-tag">WR {wr}%</span>}
-        </div>
-        <div className="map-body">
-          {loading ? <span className="loading small">Carregando…</span> : comp ? (
-            <>
-              <span className="eyebrow">{['Comp', shortDate(comp.confirmedAt), `${games.length} ${games.length === 1 ? 'jogo' : 'jogos'}`].filter(Boolean).join(' · ')}</span>
-              <div className="agents-row">{comp.slots.map((s) => <AgentIcon key={s.agent} name={s.agent} />)}</div>
-            </>
-          ) : (
-            <>
-              <span className="eyebrow">Sem comp definida</span>
-              <span className="badge red">Definir comp →</span>
-            </>
-          )}
-        </div>
-      </Link>
-    );
+  if (!selected) return <Loading />;
+  const comp = current[selected.id];
+  const rec = record(matchesOf[selected.id] || []);
+
+  const hint = (m) => {
+    if (loading) return '';
+    if (!current[m.id]) return 'sem comp';
+    const { wr } = record(matchesOf[m.id] || []);
+    return wr != null ? `${wr}%` : '';
   };
 
   return (
-    <>
-      <PageHead eyebrow={`Map pool · ${on.length} mapas na rotação`} title="Mapas e comps"
-        action={(
-          <div className="pool-count">
-            <b>{defined}<span>/{on.length}</span></b>
-            <span className="eyebrow">Comps definidas</span>
+    <div className="lobby">
+      <Scene src={selected.splash} tall />
+      <section className="lobby-list">
+        <h1 className="lobby-title">Mapas da rotação</h1>
+        {on.map((m) => (
+          <button key={m.id} type="button" className={`lobby-map ${m === selected ? 'active' : ''}`}
+            aria-pressed={m === selected} onClick={() => setPicked(m.id)}>
+            <span>{m.name}</span>{m !== selected && <small>{hint(m)}</small>}
+          </button>
+        ))}
+        {off.length > 0 && (
+          <p className="lobby-off">
+            Fora da rotação: {off.map((m, i) => <span key={m.id}>{i > 0 && ', '}<Link to={`/mapas/${m.id}`}>{m.name}</Link></span>)}
+          </p>
+        )}
+      </section>
+
+      <section className="lobby-comp" aria-live="polite">
+        {loading ? <Loading /> : comp ? (
+          <>
+            <CompLineup slots={comp.slots} />
+            <div className="lobby-foot">
+              <div>
+                <b>{comp.name || 'Comp padrão'}</b>
+                <div className="muted">
+                  {rec.wr != null ? `${plural(rec.w, 'vitória', 'vitórias')} e ${plural(rec.l, 'derrota', 'derrotas')}` : 'Nenhuma partida registrada'}
+                </div>
+              </div>
+              <Link className="btn btn-primary" to={`/mapas/${selected.id}`}>Abrir {selected.name}</Link>
+            </div>
+          </>
+        ) : (
+          <div className="lobby-empty">
+            <p>{selected.name} ainda não tem comp. Veja o que os times pro usam e monte a do time.</p>
+            <Link className="btn btn-primary" to={`/mapas/${selected.id}`}>Definir comp</Link>
           </div>
-        )}>
-        Escolha um mapa para ver o meta e definir a comp do time.
-      </PageHead>
-      {on.length ? <div className="maps-grid">{on.map(card)}</div> : <Loading />}
-      {off.length > 0 && (
-        <div className="maps-off">
-          <span className="eyebrow">Fora da rotação</span>
-          <div className="maps-off-list">
-            {off.map((m) => (
-              <Link key={m.id} to={`/mapas/${m.id}`} className="map-chip">
-                <span style={m.splash ? { backgroundImage: `url('${m.splash}')` } : undefined} />
-                <span>{m.name}</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-    </>
+        )}
+      </section>
+    </div>
   );
 }

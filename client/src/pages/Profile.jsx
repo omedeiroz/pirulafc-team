@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { Camera } from 'lucide-react';
 import { api } from '../api.js';
 import { useData } from '../data.jsx';
-import { AgentIcon, Avatar, Empty, Loading, ResultBadge, RoleDot, RoleIcon, useFeedback, useFetch } from '../components/ui.jsx';
+import { AgentIcon, Avatar, Empty, Loading, ResultBadge, RoleDot, RoleIcon, Scene, useFeedback, useFetch } from '../components/ui.jsx';
 import ImageCropper, { IMAGE_SIZES } from '../components/ImageCropper.jsx';
 import { RankBadge } from '../components/Rank.jsx';
 import ActStats from '../components/ActStats.jsx';
@@ -45,7 +45,7 @@ export default function Profile() {
           <>
             {favorites}
             <div className="card">
-              <div className="card-head"><span className="eyebrow">Agente por mapa</span></div>
+              <div className="card-head"><h3>Agente por mapa</h3></div>
               {teamComps.data ? <AgentByMap username={username} teamComps={teamComps.data} maps={maps} /> : <Loading />}
             </div>
           </>
@@ -109,20 +109,10 @@ function ProfileHeader({ p, isMe, isCoach, isAdmin, onChanged, rankKey = 0, fall
 
   return (
     <div className="profile-hero">
-      <div className="profile-banner">
-        {(p.banner || fallbackSplash) && <div className="profile-banner-img" style={{ backgroundImage: `url('${p.banner || fallbackSplash}')` }} />}
-        {isMe && (
-          <div className="banner-actions">
-            <button className="btn-sm" onClick={() => bannerInput.current.click()} disabled={!!busy}>
-              {busy === 'banner' ? 'Enviando…' : p.banner ? 'Trocar banner' : 'Adicionar banner'}
-            </button>
-            {p.banner && <button className="btn-sm" onClick={() => remove('banner')}>Remover</button>}
-          </div>
-        )}
-      </div>
+      <Scene src={p.banner || fallbackSplash} />
       <div className="profile-id">
         <div className="profile-avatar">
-          <Avatar username={p.username} size={96} />
+          <Avatar username={p.username} size={160} />
           {isMe && (
             <button className="avatar-edit" title="Trocar foto" aria-label="Trocar foto" onClick={() => avatarInput.current.click()} disabled={!!busy}>
               {busy === 'avatar' ? '…' : <Camera size={14} strokeWidth={1.8} />}
@@ -131,7 +121,7 @@ function ProfileHeader({ p, isMe, isCoach, isAdmin, onChanged, rankKey = 0, fall
         </div>
         <div className="profile-name">
           <div className="row">
-            <h1>{p.name}</h1>
+            <h1 className="display-name">{p.name}</h1>
             {isAdmin && <span className="badge red">Admin</span>}
             {isCoach && <span className="badge red">Coach</span>}
           </div>
@@ -146,6 +136,10 @@ function ProfileHeader({ p, isMe, isCoach, isAdmin, onChanged, rankKey = 0, fall
         </div>
         {isMe && (
           <div className="profile-actions">
+            <button onClick={() => bannerInput.current.click()} disabled={!!busy}>
+              {busy === 'banner' ? 'Enviando…' : p.banner ? 'Trocar banner' : 'Adicionar banner'}
+            </button>
+            {p.banner && <button className="btn-ghost" onClick={() => remove('banner')}>Remover banner</button>}
             {p.avatar && <button className="btn-ghost" onClick={() => remove('avatar')}>Remover foto</button>}
             <button onClick={() => document.getElementById('editar-perfil')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Editar perfil</button>
           </div>
@@ -418,7 +412,7 @@ function FavoritesCard({ p, isMe, agents, onChanged }) {
   return (
     <div className="card">
       <div className="card-head">
-        <span className="eyebrow">Agentes favoritos</span>
+        <h3>Agentes favoritos</h3>
         {isMe && !editing && <button className="btn-sm" onClick={() => setEditing(true)}>Editar</button>}
       </div>
       <div className="fav-slots">
@@ -527,7 +521,7 @@ function History({ username, tournaments, mapName, left, ranked }) {
 
   const breakdown = (title, list, label) => (
     <div className="card card-flush">
-      <h3><span className="eyebrow">{title}</span></h3>
+      <h3>{title}</h3>
       <div style={{ overflowX: 'auto' }}>
         <table>
           <thead><tr><th>{label}</th><th className="num">Mapas</th><th className="num">V-D</th><th className="num">WR</th><th className="num">K/D</th><th className="num">ACS</th></tr></thead>
@@ -562,13 +556,13 @@ function History({ username, tournaments, mapName, left, ranked }) {
       <div className="profile-layout">
         <div className="profile-col">{left}</div>
         <div className="card">
-          <div className="card-head"><span className="eyebrow">Partida a partida</span></div>
+          <div className="card-head"><h3>Partida a partida</h3></div>
           {!rows.length ? <Empty>Nenhuma partida registrada ainda. As estatísticas aparecem quando o time preenche os campeonatos.</Empty> : rows.map(({ t, m, s }) => (
             <Link key={m.id} to={`/campeonatos/${t.id}`} className="pm-row" title={t.name}>
               <ResultBadge match={m} />
               <div style={{ minWidth: 0 }}>
-                <div className="pm-vs">vs {m.opponent}</div>
-                <div className="pm-sub">{[mapName(m.map), s.agent].filter(Boolean).join(' · ')}</div>
+                <div className="pm-vs">{m.opponent}</div>
+                <div className="pm-sub">{[mapName(m.map), s.agent].filter(Boolean).join(', ')}</div>
               </div>
               <span className="pm-num">{m.scoreUs ?? '–'}:{m.scoreThem ?? '–'}</span>
               <span className="pm-num pm-kda">{s.k ?? '—'}/{s.d ?? '—'}/{s.a ?? '—'}</span>

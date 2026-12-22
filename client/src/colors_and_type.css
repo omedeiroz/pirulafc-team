@@ -53,13 +53,13 @@
   --danger-ink:      #631810;
 
   /* ---------- TYPE — Famílias -------------------------------------------- */
-  --font-sans:    'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono:    'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-sans:    'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:    'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
 
   /* ---------- TYPE — Escala (base 16px) ---------------------------------- */
   --fs-xs:    11px;   /* labels, meta, código pequeno */
   --fs-sm:    13px;   /* corpo compacto, metadata */
-  --fs-base:  14px;   /* corpo UI padrão */
+  --fs-base:  16px;   /* corpo UI padrão */
   --fs-md:    16px;   /* corpo confortável */
   --fs-lg:    18px;   /* subtítulos */
   --fs-xl:    22px;   /* títulos de seção */
@@ -112,56 +112,63 @@
 }
 
 /* ============================================================
-   DARK — paleta inspirada no Notion dark.
-   Mantém a hierarquia paper → surface, com pretos quentes.
-   Acento clay levemente mais saturado e claro para legibilidade.
+   DARK — grafite, sem cor de destaque.
+   A cor vem das imagens dos mapas e das artes dos agentes.
    ============================================================ */
 [data-theme="dark"] {
-  --paper:           #191919;   /* bg base */
-  --paper-2:         #202020;   /* recuado / hover */
-  --surface:         #252525;   /* cartões, modais */
-  --surface-sunken:  #1E1E1E;   /* dentro de card */
+  --paper:           #212427;   /* fundo */
+  --paper-2:         #2A2E32;   /* hover */
+  --surface:         #2A2E32;   /* modais, toast */
+  --surface-sunken:  #1B1E20;   /* campos */
+  --raised:          #3A3F44;   /* botões, ícones, selecionado */
 
-  --ink-1:           #E8E6E1;   /* fg primário */
-  --ink-2:           #9B968D;   /* fg secundário */
-  --ink-3:           #6F6B63;   /* fg terciário */
-  --ink-4:           #4A4641;   /* fg desabilitado */
+  --ink-1:           #E8E9E6;
+  --ink-2:           #B0B5B7;
+  --ink-3:           #9BA1A4;
+  --ink-4:           #6C7377;
 
-  --line-1:          #2E2E2E;   /* borda padrão */
-  --line-2:          #3A3A3A;   /* borda forte */
-  --line-3:          #232323;   /* divider sutil */
+  --line-1:          #363B3F;
+  --line-2:          #757D82;
+  --line-3:          #363B3F;
 
-  --accent:          #E26144;   /* clay mais claro/saturado p/ legibilidade */
-  --accent-hover:    #EE7458;
-  --accent-press:    #C84F36;
-  --accent-soft:     #3A201A;   /* clay deep para soft bg */
-  --accent-ink:      #F5C7B8;
+  --accent:          #E8E9E6;   /* ação principal: claro sobre grafite */
+  --accent-hover:    #FFFFFF;
+  --accent-press:    #CFD2D1;
+  --accent-soft:     #3A3F44;
+  --accent-ink:      #E8E9E6;
+  --focus:           #A9BFCB;
 
-  --ok:              #5BA372;
-  --ok-soft:         #1F2E25;
-  --ok-ink:          #B7D9C3;
+  --ok:              #9CC2AF;
+  --ok-soft:         #2B3833;
+  --ok-ink:          #C3DCCF;
 
-  --doing:           #5C8FE0;
-  --doing-soft:      #1B263A;
-  --doing-ink:       #B7CDED;
+  --doing:           #A2A8C6;
+  --doing-soft:      #30333F;
+  --doing-ink:       #CDD1E4;
 
-  --todo:            #B59E63;
-  --todo-soft:       #2A2418;
-  --todo-ink:        #D9C9A1;
+  --todo:            #C9B987;
+  --todo-soft:       #38352A;
+  --todo-ink:        #E0D5B2;
 
-  --warn:            #DDA456;
-  --warn-soft:       #2D2317;
-  --warn-ink:        #E8C796;
+  --warn:            #D3BF86;
+  --warn-soft:       #38342A;
+  --warn-ink:        #E6D9B0;
 
-  --danger:          #D8593E;
-  --danger-soft:     #2E1A14;
-  --danger-ink:      #EFB1A0;
+  --danger:          #E0A29B;
+  --danger-soft:     #3D2E2D;
+  --danger-ink:      #F0C9C4;
 
-  --shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
-  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  /* Função do agente */
+  --role-controlador: #7C83A3;
+  --role-duelista:    #A4716C;
+  --role-iniciador:   #6C9085;
+  --role-sentinela:   #A08D60;
+
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.4);
+  --shadow-inset: none;
 }
 
 /* Transições suaves ao trocar tema */
@@ -188,7 +195,6 @@ body, .body {
   line-height: var(--lh-base);
   color: var(--ink-1);
   background: var(--paper);
-  font-feature-settings: 'ss01' on, 'cv01' on;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -234,14 +240,6 @@ body, .body {
   color: var(--ink-1);
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--ink-2);
-}
 
 .code, code, kbd, .mono {
   font-family: var(--font-mono);

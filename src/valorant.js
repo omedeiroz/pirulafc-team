@@ -1,4 +1,4 @@
-// Agentes (nome, função, ícones, habilidades) e mapas (imagens, minimapa, callouts) vindos de valorant-api.com.
+// Agentes (nome, função, ícones, arte, habilidades) e mapas (imagens, minimapa, callouts) vindos de valorant-api.com.
 // Agente ou mapa novo lançado pela Riot aparece sozinho no site.
 const { cached, getJson } = require('./remote');
 
@@ -7,13 +7,14 @@ const ROLE_PT = { Controller: 'Controlador', Duelist: 'Duelista', Initiator: 'In
 const SLOTS = ['Ability1', 'Ability2', 'Grenade', 'Ultimate'];
 
 function agents(force = false) {
-  return cached('valorant:agents:v3', 24 * H, async () => {
+  return cached('valorant:agents:v4', 24 * H, async () => {
     const { data } = await getJson('https://valorant-api.com/v1/agents?isPlayableCharacter=true');
     return data
       .map((a) => ({
         name: a.displayName,
         role: ROLE_PT[a.role?.displayName] || a.role?.displayName || '',
         icon: a.displayIcon,
+        portrait: a.fullPortrait || a.bustPortrait || null, // arte do agente (line-up)
         roleIcon: a.role?.displayIcon || null, // ícone oficial da função
         // Habilidades para o quadro de estratégias (Q, E, C, X).
         abilities: SLOTS.map((slot) => a.abilities?.find((ab) => ab.slot === slot))

@@ -1,3 +1,12 @@
+// Último mapa aberto: a página Mapas e o link Estratégias voltam para ele.
+const LAST_MAP_KEY = 'pirula:ultimo-mapa';
+export const readLastMap = () => {
+  try { return localStorage.getItem(LAST_MAP_KEY); } catch { return null; }
+};
+export const saveLastMap = (id) => {
+  try { localStorage.setItem(LAST_MAP_KEY, id); } catch { /* sem storage: vale só a rotação */ }
+};
+
 export const ROLES = ['Controlador', 'Duelista', 'Iniciador', 'Sentinela'];
 
 // Recorta a área escolhida no cropper (em pixels da imagem original) e gera WebP no tamanho final.
