@@ -114,7 +114,7 @@ section { scroll-margin-top: 16px; }
 
 /* ---------- Mapas ---------- */
 .lobby { flex: 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 40px; margin-bottom: -40px; }
-.lobby-list { flex: 1 1 280px; align-self: center; display: flex; flex-direction: column; align-items: flex-start; }
+.lobby-list { position: relative; z-index: 5; flex: 1 1 280px; align-self: center; display: flex; flex-direction: column; align-items: flex-start; }
 .lobby-title { margin-bottom: 14px; font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); }
 .lobby-map, .lobby-map:hover:not(:disabled) { padding: 0; background: none; font-size: 25px; font-weight: 500; line-height: 1.2; align-items: baseline; align-content: center; gap: 14px; color: #D5D8D8; }
 .lobby-map:hover:not(:disabled) { color: #FFFFFF; }
@@ -156,22 +156,24 @@ section { scroll-margin-top: 16px; }
 
 /* Jogadores em pé, com a arte do agente.
    A arte vem de corpo inteiro e com margem: ela é ampliada a partir da cabeça e some na altura das pernas.
-   Armas e efeitos podem passar para o lado (overflow-x visível); só a parte de baixo é cortada. */
-.portrait { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; aspect-ratio: 1 / 2; overflow-x: visible; overflow-y: clip; }
+   Cada um fica na própria coluna: armas e efeitos largos somem nas bordas, sem invadir o vizinho. */
+.portrait { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; aspect-ratio: 1 / 2; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 .portrait > img {
-  position: absolute; top: 0; left: 50%; height: 135%; width: auto; max-width: none; transform: translateX(-50%);
-  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 74%); mask-image: linear-gradient(180deg, #000 58%, transparent 74%);
+  position: absolute; top: 0; left: 50%; height: 122%; width: auto; max-width: none; transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(180deg, #000 64%, transparent 82%); mask-image: linear-gradient(180deg, #000 64%, transparent 82%);
 }
 .portrait > .agent-icon, .portrait > .avatar { position: relative; margin-bottom: 20px; }
-/* Comp como na tela de fim de partida. --h é a altura da arte do meio: cresce com a coluna, mas cabe na janela. */
+/* Comp como na tela de fim de partida. --h é a altura da arte do meio: cresce com a coluna, mas cabe na janela.
+   Os mais baixos ficam na frente: capa e arma do vizinho nunca cobrem o rosto de ninguém. */
 .podium { container-type: inline-size; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-items: end; }
-.podium-person { --h: min(98cqw, 67vh); --k: .8; position: relative; height: var(--h); display: flex; align-items: flex-end; padding-bottom: calc(var(--h) * .09); text-decoration: none; }
+.podium-person { --h: min(76cqw, 64vh); --k: .8; position: relative; height: var(--h); display: flex; align-items: flex-end; padding-bottom: calc(var(--h) * .09); text-decoration: none; }
 .podium-person:nth-child(2), .podium-person:nth-child(4) { --k: .9; }
 .podium-person.center { --k: 1; }
 .podium-art { position: absolute; inset: 0; display: grid; place-items: center; }
-.podium-art > img { position: absolute; z-index: 1; bottom: 0; left: 50%; height: calc(var(--h) * var(--k)); width: auto; max-width: none; transform: translateX(-50%); filter: brightness(.8); transition: filter 160ms var(--ease); }
+.podium-art > img { position: absolute; z-index: 3; bottom: 0; left: 50%; height: calc(var(--h) * var(--k)); width: auto; max-width: none; transform: translateX(-50%); pointer-events: none; filter: brightness(.8); transition: filter 160ms var(--ease); }
 .podium-person:nth-child(2) img, .podium-person:nth-child(4) img { z-index: 2; filter: brightness(.9); }
-.podium-person.center img { z-index: 3; filter: none; }
+.podium-person.center img { z-index: 1; filter: none; }
 .podium-person:hover img { filter: brightness(1.08); }
 .podium-plate {
   position: relative; z-index: 4; width: 100%; min-width: 0; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -466,7 +468,7 @@ td.small { white-space: normal; min-width: 240px; }
   .map-hero { min-height: 0; }
   .map-hero .podium, .comp-about > p { flex: 1 1 100%; max-width: none; }
   .podium { gap: 3px; }
-  .podium-person { --h: 96cqw; }
+  .podium-person { --h: 80cqw; }
   .podium-plate { padding: 10px 2px 8px; }
   .podium-plate b { font-size: 16px; }
   .podium-agent, .podium-acs { font-size: 13px; }
